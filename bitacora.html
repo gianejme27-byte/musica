@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mi diario</title>
+<link href="https://fonts.googleapis.com/css2?family=Chicle&family=Love+Ya+Like+A+Sister&display=swap" rel="stylesheet">
+<style>
+:root{--crema:#f8f5e9;--papel:#FFFCF7;--rosa:#C4708A;--borde:#F1D5DC;--texto:#6B4A40;--menta:#D3F0EC;
+  --p1:#f6e4f0;--p2:#ffdae8;--p3:#ffb9df;--p4:#faa3ca;
+  --letra:'Love Ya Like A Sister',cursive;--titulo:'Chicle','Love Ya Like A Sister',cursive}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--crema) radial-gradient(#fffdf9 2px,transparent 2.5px);background-size:20px 20px;
+  color:var(--texto);font:16px/1.45 var(--letra)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px dashed var(--rosa);outline-offset:2px}
+#escena{position:relative;height:100%;min-height:480px;display:grid;place-items:center;padding:8px;perspective:1800px}
+
+/* ===== portada ===== */
+#tapa{position:absolute;z-index:3;height:min(100% - 24px,520px);aspect-ratio:3/4;max-width:calc(100% - 24px);
+  transform-origin:left center;transition:transform 1s cubic-bezier(.4,.05,.3,1),opacity .35s .65s,visibility 0s 1s;
+  background:#e9a9bf;border-radius:6px 18px 18px 6px;
+  box-shadow:inset 14px 0 0 #d98fa9,inset 16px 0 0 #f3c3d3,4px 4px 0 #fff,6px 6px 0 var(--borde),0 16px 30px #8246502e}
+#tapa::before{content:"";position:absolute;inset:12px 12px 12px 28px;border:2px dashed #fff8;border-radius:4px 10px 10px 4px}
+#tapa::after{content:"";position:absolute;top:0;bottom:0;right:34px;width:13px;background:#b9748c;box-shadow:inset 3px 0 0 #ffffff30}
+#foto-tapa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:1}
+.etiqueta{position:absolute;left:52%;top:40%;transform:translate(-50%,-50%) rotate(-2deg);width:62%;padding:14px 8px;
+  background:var(--papel);border:1px solid #dcb4c0;outline:1px solid #dcb4c0;outline-offset:-5px;box-shadow:0 3px 6px #0002}
+.etiqueta b{display:block;font:400 clamp(30px,8vw,44px)/1 var(--titulo);color:var(--rosa)}
+.etiqueta span{font-size:14px}
+.abrir{position:absolute;z-index:2;left:50%;bottom:26px;transform:translateX(-50%);white-space:nowrap;
+  background:var(--papel);border-radius:99px;padding:2px 14px;font-size:14px;box-shadow:0 2px 0 var(--p4)}
+.abierto #tapa{transform:rotateY(-115deg);opacity:0;visibility:hidden}
+
+/* ===== libro abierto ===== */
+#libro{width:min(820px,100%);height:min(100%,620px);display:flex;flex-direction:column;
+  visibility:hidden;opacity:0;transform:scale(.94);transition:.55s .35s}
+.abierto #libro{visibility:visible;opacity:1;transform:none}
+.separadores{display:flex;align-items:flex-end;gap:4px;padding:0 16px}
+.separadores button{background:var(--p1);border:1px solid #e9bfcd;border-bottom:0;border-radius:10px 10px 0 0;padding:3px 12px 2px;font-size:14px}
+.separadores button[aria-pressed=true]{background:var(--p3);padding-bottom:7px}
+.separadores #nuevo{background:var(--menta);border-color:#b5dcd6}
+.separadores #cerrar{margin-left:auto;background:var(--papel)}
+#cuero{flex:1;min-height:0;background:#e9a9bf;border-radius:14px;padding:8px;box-shadow:0 12px 26px #8246502e}
+#hojas{position:relative;height:100%;background:var(--papel);border-radius:8px;overflow:hidden}
+.pliego{height:100%;display:grid;grid-template-columns:1fr 1fr}
+.pliego.una{grid-template-columns:1fr}
+.pliego:not(.una)::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,#9b5c6e14 40%,#9b5c6e30 50%,#9b5c6e14 60%,transparent)}
+.hoja{min-width:0;overflow-y:auto;padding:14px 22px 18px;scrollbar-width:thin;scrollbar-color:var(--p3) transparent}
+.pie{display:flex;align-items:center;justify-content:center;gap:14px;min-height:34px;font-size:14px}
+.pie button{padding:0 8px}
+.pie button:disabled{opacity:.25;cursor:default}
+.flecha{font-size:26px;line-height:1;color:var(--rosa)}
+.chico{font-size:13px;text-decoration:underline dotted;text-underline-offset:3px}
+
+/* calendario */
+.mes{display:flex;justify-content:space-between;align-items:center}
+h2{margin:0;font:400 26px/1.2 var(--titulo);color:var(--rosa);text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:8px;row-gap:2px}
+.cal i{font-style:normal;font-size:12px;color:var(--rosa)}
+.cal>*{height:34px;display:grid;place-items:center}
+.cal button{background:center/34px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 28C9 23 3 18.5 3 11.5C3 7.3 6.2 4.5 9.8 4.5C12.6 4.5 14.8 6.1 16 8.5C17.2 6.1 19.4 4.5 22.2 4.5C25.8 4.5 29 7.3 29 11.5C29 18.500 23 23 16 28Z' fill='%23ffb9df'/%3E%3C/svg%3E")}
+.hoy{border-bottom:3px double var(--p4)}
+.cuenta{text-align:center;font-size:14px;margin:10px 0 0}
+
+/* entrada */
+.fecha{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--p3);padding-bottom:2px}
+.fecha b{font:400 36px/1 var(--titulo);color:var(--rosa)}
+.fecha small{margin-left:auto;font-size:13px}
+.animo{display:inline-block;margin-top:8px;padding:0 10px;border:1.5px solid var(--p4);border-radius:50%/60%;transform:rotate(-3deg);font-size:14px}
+.texto{white-space:pre-wrap;overflow-wrap:anywhere;line-height:28px;margin:8px 0;min-height:84px;
+  background:repeating-linear-gradient(transparent 0 27px,#f3d9e1 27px 28px);background-attachment:local}
+.cancion{font-size:14px;margin:6px 0}
+.gente span{display:inline-block;background:var(--menta);padding:0 8px;margin:0 5px 5px 0;font-size:13px;transform:rotate(-1deg)}
+.borrar{float:right;font-size:12px;opacity:.7;margin-top:8px}
+.vacio{text-align:center;padding-top:22%}
+
+/* polaroids */
+.pola{position:relative;display:block;width:100%;background:#fff;border:1px solid #ead9dc;padding:8px 8px 6px;box-shadow:0 3px 8px #6b4a4026;transform:rotate(-2deg);text-align:center}
+.pola::before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;transform:translateX(-50%) rotate(3deg);
+  background:repeating-linear-gradient(45deg,#ffb9dfb0 0 6px,#ffdae8b0 6px 12px)}
+.pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.pola span{display:block;font-size:14px;line-height:1.25;margin-top:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.entrada .pola{width:72%;margin:16px auto 10px}
+#album h2{margin:6px 0 16px}
+.mural{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:22px 18px;margin-bottom:22px}
+.mural .pola:nth-child(even){transform:rotate(2.5deg)}
+.mural .pola:nth-child(3n)::before{background:#D3F0ECd0}
+
+/* formularios */
+input,select,textarea{width:100%;background:transparent;border:0;border-bottom:2px solid var(--borde);padding:5px 2px;margin-bottom:10px}
+textarea{resize:none;border:0;line-height:28px;height:calc(100% - 40px);min-height:168px;background:repeating-linear-gradient(transparent 0 27px,#f3d9e1 27px 28px);background-attachment:local}
+.boton{background:var(--p3);border:1px solid #e79ab9;border-radius:99px;padding:5px 20px;box-shadow:0 3px 0 var(--p4)}
+.boton:active{transform:translateY(2px);box-shadow:0 1px 0 var(--p4)}
+.msg{font-size:14px;color:#a8456a;min-height:20px;margin:8px 0}
+label.foto{display:block;font-size:14px}
+
+#zoom{position:fixed;inset:0;z-index:9;background:#6b4a40b3;display:grid;place-items:center;padding:20px}
+#zoom .hoja{background:var(--papel);width:min(400px,100%);max-height:100%;text-align:center;border-radius:6px}
+#zoom img{max-width:100%;max-height:55vh}
+#zoom p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="escena">
+  <button id="tapa" aria-label="abrir mi diario">
+    <span class="etiqueta"><b>mi diario</b><span>♡ solo para mí ♡</span></span>
+    <img id="foto-tapa" alt="" hidden>
+    <span class="abrir">toca para abrir</span>
+  </button>
+
+  <div id="libro">
+    <nav class="separadores">
+      <button id="t-paginas" aria-pressed="true" hidden>páginas</button>
+      <button id="t-album" aria-pressed="false" hidden>álbum</button>
+      <button id="nuevo" hidden>+ escribir</button>
+      <button id="cerrar">cerrar ♡</button>
+    </nav>
+    <div id="cuero"><div id="hojas">
+      <div class="pliego" id="login">
+        <div class="hoja vacio solo-doble"><h2>este diario<br>tiene dueña</h2><p>♡</p></div>
+        <form class="hoja" id="entrar">
+          <h2>¿eres tú?</h2>
+          <input id="em" type="email" placeholder="correo" aria-label="correo" autocomplete="username" required>
+          <input id="pw" type="password" placeholder="contraseña" aria-label="contraseña" autocomplete="current-password" required>
+          <button class="boton" id="in">entrar</button>
+          <p class="msg" id="err" aria-live="polite">conectando...</p>
+        </form>
+      </div>
+      <div class="pliego" id="paginas" hidden></div>
+      <div class="hoja" id="album" hidden style="height:100%"></div>
+      <form class="pliego" id="form" hidden>
+        <div class="hoja"><textarea id="ftx" aria-label="lo que quieres escribir" placeholder="querido diario..."></textarea></div>
+        <div class="hoja">
+          <select id="fmo" aria-label="cómo te sientes"><option value="">¿cómo te sientes?</option><option>feliz</option><option>sensible</option><option>cansada</option><option>estresada</option><option>en paz</option><option>pensativa</option><option>emocionada</option></select>
+          <input id="fca" placeholder="canción del día" aria-label="canción del día">
+          <input id="fpe" placeholder="personajes, separados por coma" aria-label="personajes">
+          <label class="foto">pega una foto<input id="ffo" type="file" accept="image/*"></label>
+          <button class="boton" id="gu">guardar</button> <button type="button" class="chico" id="cancelar">cancelar</button>
+          <p class="msg" id="gmsg" aria-live="polite"></p>
+        </div>
+      </form>
+    </div></div>
+    <div class="pie">
+      <button class="flecha" id="antes" aria-label="página anterior" hidden>‹</button>
+      <button class="chico" id="exp" hidden>respaldo</button>
+      <button class="chico" id="out" hidden>salir</button>
+      <button class="flecha" id="despues" aria-label="página siguiente" hidden>›</button>
+    </div>
+  </div>
+</div>
+<div id="zoom" hidden><div class="hoja"><img id="zi" alt=""><p id="zt"></p><button class="boton" id="zc">cerrar</button></div></div>
+
+<script>
+/* ===== PORTADA: sube una imagen vertical llamada portada.png junto a este archivo ===== */
+const PORTADA = 'portada.png';
+const $ = (i) => document.getElementById(i);
+const foto = $('foto-tapa');
+foto.onload = () => { foto.hidden = false; };
+foto.src = PORTADA;
+$('tapa').onclick = () => { document.body.classList.add('abierto'); };
+$('cerrar').onclick = () => { document.body.classList.remove('abierto'); $('zoom').hidden = true; };
+$('entrar').onsubmit = (e) => e.preventDefault();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CFG = {
+  apiKey: "AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",
+  authDomain: "mi-bitacora-cd290.firebaseapp.com",
+  projectId: "mi-bitacora-cd290",
+  appId: "1:968079052808:web:6a7bd98e9345506d3041bd"
+};
+
+const app = initializeApp(CFG), auth = getAuth(app), db = getFirestore(app);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const doble = matchMedia('(min-width:600px)');
+let entradas = [], vista = 'login', pagina = 0, baja = null, calendario = new Date();
+const fecha = (e) => e.creado && e.creado.toDate ? e.creado.toDate() : new Date(e.local || Date.now());
+const dia = (d) => d.toDateString();
+const largo = (d) => d.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+
+function mostrar(v) {
+  vista = v;
+  const dentro = v !== 'login';
+  ['login', 'paginas', 'album', 'form'].forEach((id) => { $(id).hidden = id !== v; });
+  ['t-paginas', 't-album', 'nuevo', 'out', 'exp'].forEach((id) => { $(id).hidden = !dentro; });
+  $('t-paginas').setAttribute('aria-pressed', v === 'paginas');
+  $('t-album').setAttribute('aria-pressed', v === 'album');
+  pintar();
+}
+
+function pintar() {
+  const una = !doble.matches;
+  document.querySelectorAll('.pliego').forEach((p) => p.classList.toggle('una', una));
+  document.querySelector('.solo-doble').hidden = una;
+  $('antes').hidden = $('despues').hidden = vista !== 'paginas';
+  if (vista === 'paginas') pintarPaginas(una ? 1 : 2);
+  if (vista === 'album') pintarAlbum();
+}
+
+/* la primera página es el calendario y después van las entradas, de la más nueva a la más antigua */
+function pintarPaginas(n) {
+  const total = entradas.length + 1;
+  pagina = Math.max(0, Math.min(pagina, total - 1));
+  pagina -= pagina % n;
+  const P = $('paginas'); P.textContent = '';
+  for (let i = pagina; i < pagina + n; i++) {
+    const h = el('div', 'hoja');
+    if (i === 0) pintarCalendario(h);
+    else if (entradas[i - 1]) pintarEntrada(h, entradas[i - 1]);
+    else if (!entradas.length) h.appendChild(el('p', 'vacio', 'la primera página te espera. toca «+ escribir» ♡'));
+    P.appendChild(h);
+  }
+  $('antes').disabled = pagina === 0;
+  $('despues').disabled = pagina + n >= total;
+}
+
+function pintarCalendario(h) {
+  const a = calendario.getFullYear(), m = calendario.getMonth();
+  const cab = el('div', 'mes');
+  [-1, 0, 1].forEach((s) => {
+    if (!s) return cab.appendChild(el('h2', '', calendario.toLocaleDateString('es', { month: 'long', year: 'numeric' })));
+    const b = el('button', 'flecha', s < 0 ? '‹' : '›');
+    b.setAttribute('aria-label', s < 0 ? 'mes anterior' : 'mes siguiente');
+    b.onclick = () => { calendario = new Date(a, m + s, 1); pintar(); };
+    cab.appendChild(b);
+  });
+  const g = el('div', 'cal');
+  ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((x) => g.appendChild(el('i', '', x)));
+  for (let v = (new Date(a, m, 1).getDay() + 6) % 7; v > 0; v--) g.appendChild(el('span'));
+  for (let d = 1; d <= new Date(a, m + 1, 0).getDate(); d++) {
+    const k = dia(new Date(a, m, d)), i = entradas.findIndex((e) => dia(fecha(e)) === k);
+    const c = el(i < 0 ? 'span' : 'button', k === dia(new Date()) ? 'hoy' : '', d);
+    if (i >= 0) c.onclick = () => { pagina = i + 1; pintar(); };
+    g.appendChild(c);
+  }
+  const num = entradas.filter((e) => fecha(e).getFullYear() === a && fecha(e).getMonth() === m).length;
+  h.append(cab, g, el('p', 'cuenta', num ? num + (num === 1 ? ' página escrita' : ' páginas escritas') + ' este mes' : 'aún no hay páginas este mes'));
+}
+
+function polaroid(e, pie) {
+  const b = el('button', 'pola'), im = el('img');
+  im.src = e.foto; im.alt = 'foto del ' + largo(fecha(e));
+  b.type = 'button';
+  b.append(im, el('span', '', pie));
+  b.onclick = () => { $('zi').src = e.foto; $('zt').textContent = largo(fecha(e)) + (e.texto ? '\n' + e.texto : ''); $('zoom').hidden = false; };
+  return b;
+}
+
+function pintarEntrada(h, e) {
+  const d = fecha(e), cab = el('div', 'fecha');
+  h.classList.add('entrada');
+  cab.append(el('b', '', d.getDate()), el('span', '', d.toLocaleDateString('es', { month: 'long', year: 'numeric' })),
+    el('small', '', d.toLocaleDateString('es', { weekday: 'long' }) + ', ' + d.toLocaleTimeString('es', { hour: 'numeric', minute: '2-digit' })));
+  h.appendChild(cab);
+  if (e.mood) h.appendChild(el('span', 'animo', e.mood));
+  if (e.foto) h.appendChild(polaroid(e, e.cancion ? '♪ ' + e.cancion : largo(d)));
+  if (e.texto) h.appendChild(el('div', 'texto', e.texto));
+  if (e.cancion && !e.foto) h.appendChild(el('div', 'cancion', '♪ ' + e.cancion));
+  const gente = el('div', 'gente');
+  (e.personajes || []).forEach((n) => gente.appendChild(el('span', '', n)));
+  h.appendChild(gente);
+  const x = el('button', 'borrar', 'arrancar página');
+  let seguro = false;
+  x.onclick = () => {
+    if (seguro) return deleteDoc(doc(db, 'bitacora', e.id));
+    seguro = true; x.textContent = '¿segura? toca otra vez';
+    setTimeout(() => { seguro = false; x.textContent = 'arrancar página'; }, 3000);
+  };
+  h.appendChild(x);
+}
+
+function pintarAlbum() {
+  const A = $('album'); A.textContent = '';
+  const conFoto = entradas.filter((e) => e.foto);
+  if (!conFoto.length) return A.appendChild(el('p', 'vacio', 'aquí se pegan las fotos de tus páginas ♡'));
+  let mes = '', mural;
+  conFoto.forEach((e) => {
+    const m = fecha(e).toLocaleDateString('es', { month: 'long', year: 'numeric' });
+    if (m !== mes) { mes = m; mural = el('div', 'mural'); A.append(el('h2', '', m), mural); }
+    mural.appendChild(polaroid(e, (e.texto || '').split('\n')[0] || largo(fecha(e))));
+  });
+}
+
+doble.addEventListener('change', pintar);
+$('t-paginas').onclick = () => mostrar('paginas');
+$('t-album').onclick = () => mostrar('album');
+$('nuevo').onclick = () => mostrar('form');
+$('cancelar').onclick = () => mostrar('paginas');
+$('antes').onclick = () => { pagina -= doble.matches ? 2 : 1; pintar(); };
+$('despues').onclick = () => { pagina += doble.matches ? 2 : 1; pintar(); };
+$('zc').onclick = () => { $('zoom').hidden = true; };
+$('zoom').onclick = (e) => { if (e.target === $('zoom')) $('zoom').hidden = true; };
+$('out').onclick = () => signOut(auth);
+
+$('err').textContent = '';
+$('entrar').onsubmit = (ev) => {
+  ev.preventDefault();
+  $('err').textContent = '';
+  signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value)
+    .catch(() => { $('err').textContent = 'correo o contraseña incorrectos'; });
+};
+onAuthStateChanged(auth, (u) => {
+  if (baja) { baja(); baja = null; }
+  entradas = []; pagina = 0; $('pw').value = ''; $('zoom').hidden = true;
+  $('paginas').textContent = ''; $('album').textContent = '';
+  mostrar(u ? 'paginas' : 'login');
+  if (u) baja = onSnapshot(query(collection(db, 'bitacora'), orderBy('local', 'desc')), (s) => {
+    entradas = s.docs.map((d) => Object.assign({ id: d.id }, d.data())); pintar();
+  }, () => { $('paginas').textContent = 'no se pudo leer (revisa las reglas de Firestore)'; });
+});
+
+function comprimir(file) {
+  return new Promise((ok, no) => {
+    const r = new FileReader();
+    r.onerror = no;
+    r.onload = () => {
+      const im = new Image(); im.onerror = no;
+      im.onload = () => {
+        const s = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let q = 0.72, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 800000 && q > 0.3) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+        ok(out);
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+$('form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const texto = $('ftx').value.trim(), file = $('ffo').files[0];
+  if (!texto && !file) { $('gmsg').textContent = 'escribe algo o agrega una foto'; return; }
+  $('gu').disabled = true; $('gmsg').textContent = 'guardando...';
+  try {
+    const imagen = file ? await comprimir(file) : '';
+    await addDoc(collection(db, 'bitacora'), {
+      texto, mood: $('fmo').value, cancion: $('fca').value.trim(),
+      personajes: $('fpe').value.split(',').map((s) => s.trim()).filter(Boolean),
+      foto: imagen, creado: serverTimestamp(), local: Date.now()
+    });
+    $('form').reset(); $('gmsg').textContent = ''; pagina = 0; calendario = new Date(); mostrar('paginas');
+  } catch (e) { $('gmsg').textContent = 'no se pudo guardar ♡'; }
+  $('gu').disabled = false;
+};
+$('exp').onclick = () => {
+  const dump = entradas.map((e) => ({ fecha: fecha(e).toISOString(), texto: e.texto, mood: e.mood, cancion: e.cancion, personajes: e.personajes, foto: e.foto }));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }));
+  a.download = 'mi-diario.json'; a.click();
+};
+</script>
+</body>
+</html>

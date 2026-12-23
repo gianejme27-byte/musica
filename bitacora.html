@@ -520,5 +520,44 @@ $('exp').onclick = () => {
   a.download = 'mi-diario.json'; a.click();
 };
 </script>
+<!-- Pega TODO esto en tu index.html, justo antes de </body> -->
+<style>
+html,body{background:transparent}
+body.flotando{background:#321923a6}
+body.flotando #escena{padding:24px}
+body:not(.abierto) #escena{min-height:0}
+
+/* recuerdo: máximo 3 líneas */
+.recuerdo .nota{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  padding:0 10px;border:solid #fffcf7;border-width:8px 0}
+
+/* ánimos: etiquetas con barrita propia */
+.animos{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:124px;overflow-y:auto;scrollbar-width:thin}
+.animos::before{top:0}
+.animos h3{flex-basis:100%;margin:0}
+.animos div{gap:5px;background:#fffcf7;border:1px solid #e3c98f;border-radius:99px;padding:1px 10px}
+</style>
+<script>
+(function () {
+  const tapa = document.getElementById('tapa');
+  const cerrar = document.getElementById('cerrar');
+  const dentroDeNotion = window !== window.top;
+  const avisar = (accion) => { if (dentroDeNotion) window.top.postMessage({ diario: accion }, '*'); };
+
+  tapa.addEventListener('click', () => avisar('abrir'));
+  cerrar.addEventListener('click', () => { document.body.classList.remove('flotando'); avisar('cerrar'); });
+
+  // Tampermonkey confirma que ya agrandó el recuadro
+  window.addEventListener('message', (e) => {
+    if (e.source === window.top && e.data && e.data.diario === 'flotando') document.body.classList.add('flotando');
+  });
+
+  // cerrar con Escape o tocando el fondo oscuro
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('flotando')) cerrar.click(); });
+  document.getElementById('escena').addEventListener('click', (e) => {
+    if (e.target.id === 'escena' && document.body.classList.contains('flotando')) cerrar.click();
+  });
+})();
+</script>
 </body>
 </html>

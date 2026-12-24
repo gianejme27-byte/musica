@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>carrusel</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { min-height: 100vh; display: flex; align-items: center; }
+  .ventana { width: 100%; overflow: hidden; }
+  .cinta { display: flex; width: max-content; animation: pasar linear infinite; }
+  .ventana:hover .cinta { animation-play-state: paused; }
+  .grupo { display: flex; gap: 10px; padding-right: 10px; }
+  .grupo img, .grupo .hueco {
+    width: 115px; height: 115px; flex-shrink: 0;
+    object-fit: cover; object-position: center 25%;
+    border-radius: 3px; display: block;
+  }
+  .hueco { background: #d9d2c5; }
+  @keyframes pasar { to { transform: translateX(-50%); } }
+</style>
+</head>
+<body>
+
+<div class="ventana"><div class="cinta" id="cinta"></div></div>
+
+<script>
+// ===== PON AQUÍ TUS IMÁGENES Y GIFS (entre comillas y con coma) =====
+const FOTOS = [
+  // "fotos/1.jpg",
+  // "fotos/2.gif",
+  // "https://.../mi-imagen.png",
+];
+
+const VELOCIDAD = 35; // píxeles por segundo: más alto = más rápido
+// ====================================================================
+
+const cinta = document.getElementById("cinta");
+
+function armar() {
+  const lista = FOTOS.length ? FOTOS : Array(8).fill(null); // cuadros de muestra
+  // repite las fotos hasta llenar todo el ancho, así no quedan espacios vacíos
+  const veces = Math.max(1, Math.ceil(window.innerWidth / (lista.length * 125)));
+  const grupo = document.createElement("div");
+  grupo.className = "grupo";
+  for (let i = 0; i < veces; i++) {
+    lista.forEach(src => {
+      const el = document.createElement(src ? "img" : "div");
+      if (src) { el.src = src; el.alt = ""; } else { el.className = "hueco"; }
+      grupo.appendChild(el);
+    });
+  }
+  cinta.replaceChildren(grupo, grupo.cloneNode(true));
+  cinta.style.animationDuration = (lista.length * veces * 125 / VELOCIDAD) + "s";
+}
+
+armar();
+window.addEventListener("resize", armar);
+</script>
+</body>
+</html>

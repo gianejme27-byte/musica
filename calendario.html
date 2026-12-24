@@ -4,31 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mi calendario</title>
-<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Sister;src:url(sister.woff2),url(sister.ttf),url(sister.otf);font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:transparent;color:#8a4968;font:500 12px Quicksand,Verdana,sans-serif}
-#app{max-width:370px;margin:0 auto;padding:12px;border:3px solid #fff;border-radius:24px;box-shadow:0 0 0 2px #ffb9d8;
-background:radial-gradient(#ffb9d866 1.5px,#0000 2px) 0 0/14px 14px,linear-gradient(160deg,#ffdcee,#fdf7e4 50%,#d9faef)}
-h1{font:400 30px Sister,Parisienne,cursive;margin:0;text-align:center;flex:1;text-shadow:0 2px 0 #fff,0 0 8px #fff}
-.fila{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:center;margin:6px 0}
+body{margin:0;background:transparent;color:#8a4968;font:13px "Love Ya Like A Sister",cursive}
+#bloc{max-width:320px;margin:0 auto;position:relative;padding-top:14px}
+.anillos{position:absolute;top:0;left:22px;right:22px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.anillos i{width:9px;height:32px;border:2px solid #b9929f;border-radius:6px;background:linear-gradient(90deg,#d8bcc6,#fff 45%,#d8bcc6);position:relative}
+.anillos i::after{content:"";position:absolute;left:-3px;bottom:-6px;width:11px;height:11px;border-radius:50%;background:#8a4968}
+#app{position:relative;padding:28px 12px 12px;background:#fdf7e4;border:2px solid #ffb9d8;border-radius:8px 8px 14px 14px;box-shadow:0 3px 0 #ffdcee,0 5px 0 #ffb9d8;transform-origin:top}
+#app.voltea{animation:hoja .5s ease-out}
+@keyframes hoja{from{transform:perspective(700px) rotateX(-75deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){#app.voltea{animation:none}}
+h1{font:400 20px "Love Ya Like A Sister",cursive;margin:0;text-align:center;flex:1}
+.fila{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin:6px 0}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid #fff;border-radius:20px;padding:3px 10px;font-weight:700;background:linear-gradient(#fff,#f4fffb 48%,#d9faef 52%,#dcfae2);box-shadow:0 2px 4px #8a496833,inset 0 0 0 1px #bdeedc}
-button.on{background:linear-gradient(#fff,#ffdcee 48%,#ffb9d8 52%,#ffcde3);box-shadow:0 0 8px 2px #fff,0 0 0 1px #ffb9d8}
-input,select{min-width:0;border:1px solid #ffb9d8;border-radius:14px;padding:4px 9px;background:#fffd}
-.mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-.mes b{font-size:10px}
-.dia{height:40px;padding:2px 0;border-radius:11px;background:#fffc;box-shadow:inset 0 0 0 1px #eedaf5;display:flex;flex-direction:column;align-items:center}
-.dia.hoy{background:#ffb9d8}
-.dia.sel{box-shadow:0 0 0 2px #8a4968}
-.m{-webkit-text-stroke:.6px #8a4968;font-size:12px;line-height:1}
+button{cursor:pointer;border:1px solid #ffb9d8;border-radius:11px;padding:3px 9px;background:#ffdcee}
+button.on,button:hover{background:#ffb9d8}
+input,select{min-width:0;border:1px solid #ffb9d8;border-radius:10px;padding:4px 8px;background:#fff}
+.mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:2px}
+.mes b{font-weight:400;font-size:11px;border-bottom:1px solid #ffb9d8;padding-bottom:3px}
+.dia{height:36px;padding:2px 0;border:1px solid transparent;background:none;display:flex;flex-direction:column;align-items:center}
+.dia.hoy{background:#ffdcee}
+.dia.sel{border-color:#8a4968}
+.m{-webkit-text-stroke:.5px #8a4968;font-size:11px;line-height:1.1}
 .marcas{display:flex;gap:1px}
-.tarjeta{margin-top:10px;padding:10px;border-radius:16px;background:#fffc;border:1px solid #fff;box-shadow:0 3px 8px #8a496822}
-.tarjeta h2{font:400 21px Sister,Parisienne,cursive;margin:0 0 4px;text-align:center}
-.item{display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px dashed #ffb9d8}
+.tarjeta{margin-top:8px;padding-top:8px;border-top:2px dashed #ffb9d8}
+.tarjeta h2{font:400 17px "Love Ya Like A Sister",cursive;-webkit-text-stroke:.6px #8a4968;margin:0 auto 6px;width:fit-content;padding:0 8px;background:linear-gradient(#0000 55%,#ffb9d8 55%)}
+.item{display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px solid #eedaf5}
 .item span:nth-child(2){flex:1;overflow-wrap:anywhere}
-.item button{padding:1px 8px}
+.item button{padding:0 7px}
 .barra{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
 .barra input[type=text]{flex:1 1 100%}
 .barra select{flex:1}
@@ -36,15 +41,15 @@ p{text-align:center;margin:6px}
 </style>
 </head>
 <body>
-<div id="app">cargando ♡&#xFE0E;</div>
+<div id="bloc"><div class="anillos"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="app">cargando ♡&#xFE0E;</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",authDomain:"mi-bitacora-cd290.firebaseapp.com",projectId:"mi-bitacora-cd290",appId:"1:968079052808:web:6a7bd98e9345506d3041bd"});
 const auth=firebase.auth(),col=firebase.firestore().collection("calendario"),app=document.getElementById("app");
-const COLORES=["#ffb9d8","#ffdcee","#fdf7e4","#dcfae2","#d9faef","#eedaf5","#8a4968"],FORMAS=["✦","★","♡\uFE0E","●"];
-const BASE=[["amigas","amigas",0,2],["salud","cuerpo y salud",3,3],["casa","casa",4,0],["ideas","ideas",2,1],["citas","citas",5,2],["cumple","cumpleaños",0,1],["familia","familia",6,2]].map(([id,n,c,f])=>({id,n,c:COLORES[c],f:FORMAS[f]}));
+const COLORES=["#ffb9d8","#ffdcee","#fdf7e4","#dcfae2","#d9faef","#eedaf5","#8a4968"],FORMAS=["✦","★","♡\uFE0E","●","✿\uFE0E","∞","꩜"];
+const BASE=[["amigas","amigas",0,2],["salud","cuerpo y salud",3,3],["casa","casa",4,6],["ideas","ideas",2,1],["citas","citas",5,0],["cumple","cumpleaños",0,4],["familia","familia",6,5]].map(([id,n,c,f])=>({id,n,c:COLORES[c],f:FORMAS[f]}));
 const p=n=>String(n).padStart(2,"0"),clave=d=>d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
 let cats=BASE,notas=[],ver=new Date(),sel=clave(ver),vista="mes",filtro="",editando=null,borrador={t:"",c:"amigas"},escucha,aviso="";
 
@@ -54,24 +59,35 @@ const cat=id=>cats.find(c=>c.id===id)||{n:"sin categoría",c:"#eedaf5",f:"●"};
 function marca(id){const c=cat(id),s=el("span",c.f,"m");s.style.color=c.c;s.title=c.n;return s}
 const delDia=k=>notas.filter(x=>(!filtro||x.cat===filtro)&&(x.cat==="cumple"?x.fecha.slice(5)===k.slice(5):x.fecha===k));
 const fallo=e=>{aviso="no se pudo: "+(e.code||e.message);pintar()};
-const guardarCats=()=>col.doc("_cats").set({lista:cats}).catch(fallo);
+const guardarCats=()=>col.doc("_cats2").set({lista:cats}).catch(fallo);
 
+let escribiendo=null;
+function texto(x,antes){
+  const s=el("span"),todo=antes+x.texto;
+  const paso=()=>{
+    if(!escribiendo||escribiendo.id!==x.id){s.textContent=todo;return}
+    const n=Math.floor((Date.now()-escribiendo.t)/55);
+    if(n<todo.length){s.textContent=todo.slice(0,n)+"✎";setTimeout(paso,55)}
+    else{s.textContent=todo+" ♡\uFE0E";setTimeout(()=>{escribiendo=null;s.textContent=todo},900)}
+  };
+  paso();return s;
+}
 function item(x,conDia,k){
   const d=el("div",null,"item"),q=btn("✕",()=>{
     if(q.textContent==="✕")return q.textContent="¿borrar?";
     col.doc(x.id).delete().catch(fallo);
   });
-  d.append(marca(x.cat),el("span",(conDia?Number(k.slice(8))+" · ":"")+x.texto),
+  d.append(marca(x.cat),texto(x,conDia?Number(k.slice(8))+" · ":""),
     btn("✎",()=>{editando=x.id;sel=k;vista="mes";borrador={t:x.texto,c:x.cat};pintar()}),q);
   return d;
 }
 function guardar(){
-  const texto=borrador.t.trim();if(!texto)return;
+  const nota=borrador.t.trim();if(!nota)return;
   const viejo=notas.find(x=>x.id===editando);
   const fecha=viejo&&viejo.cat==="cumple"&&borrador.c==="cumple"?viejo.fecha:sel;
   const ref=viejo?col.doc(viejo.id):col.doc();
-  editando=null;borrador.t="";
-  ref.set({texto,cat:borrador.c,fecha}).catch(fallo);pintar();
+  editando=null;borrador.t="";escribiendo={id:ref.id,t:Date.now()};
+  ref.set({texto:nota,cat:borrador.c,fecha}).catch(fallo);pintar();
 }
 function selector(opciones,valor,fn){const s=el("select");opciones.forEach(([v,t])=>s.add(new Option(t,v)));s.value=valor;s.onchange=()=>fn(s.value);return s}
 
@@ -80,22 +96,19 @@ function pintar(){
   app.textContent="";
   const y=ver.getFullYear(),m=ver.getMonth(),dias=new Date(y,m+1,0).getDate();
   const cab=el("div",null,"fila");
-  const mover=n=>{ver=new Date(y,m+n,1);sel=clave(ver);editando=null;pintar()};
+  const mover=n=>{ver=new Date(y,m+n,1);sel=clave(ver);editando=null;pintar();app.classList.remove("voltea");void app.offsetWidth;app.classList.add("voltea")};
   cab.append(btn("‹",()=>mover(-1)),el("h1",ver.toLocaleDateString("es",{month:"long",year:"numeric"})),btn("›",()=>mover(1)));
-  const chips=el("div",null,"fila");
-  chips.append(btn("todo",()=>{filtro="";pintar()},!filtro));
-  cats.forEach(c=>{const b=btn(c.n+" ",()=>{filtro=c.id;pintar()},filtro===c.id);b.append(marca(c.id));chips.append(b)});
   const menu=el("div",null,"fila");
-  [["mes","calendario"],["lista","este mes"],["cats","categorías"]].forEach(([v,n])=>menu.append(btn(n,()=>{vista=v;pintar()},vista===v)));
-  app.append(cab,menu);
+  [["mes","calendario"],["lista","este mes"],["cats","categorías"]].forEach(([v,n])=>{if(v!==vista)menu.append(btn(n,()=>{vista=v;pintar()}))});
+  app.append(cab);
   if(aviso)app.append(el("p",aviso));
-  if(vista==="cats")return categorias();
-  app.append(chips);
+  if(vista==="cats"){categorias();return app.append(menu)}
+  if(filtro){const f=el("div",null,"fila");f.append(btn("viendo: "+cat(filtro).n+" ✕",()=>{filtro="";pintar()},true));app.append(f)}
   const t=el("div",null,"tarjeta");
   if(vista==="lista"){
     for(let d=1;d<=dias;d++){const k=y+"-"+p(m+1)+"-"+p(d);delDia(k).forEach(x=>t.append(item(x,true,k)))}
     if(!t.childNodes.length)t.append(el("p","nada anotado este mes ♡\uFE0E"));
-    return app.append(t);
+    return app.append(t,menu);
   }
   const g=el("div",null,"mes");
   ["D","L","M","M","J","V","S"].forEach(x=>g.append(el("b",x)));
@@ -116,7 +129,7 @@ function pintar(){
   inp.oninput=()=>borrador.t=inp.value;inp.onkeydown=e=>{if(e.key==="Enter")guardar()};
   barra.append(inp,selector(cats.map(c=>[c.id,c.f+" "+c.n]),borrador.c,v=>borrador.c=v),btn(editando?"guardar":"+ agregar",guardar));
   if(editando)barra.append(btn("cancelar",()=>{editando=null;borrador.t="";pintar()}));
-  t.append(barra);app.append(g,t);
+  t.append(barra);app.append(g,t,menu);
 }
 function categorias(){
   const t=el("div",null,"tarjeta");
@@ -132,6 +145,9 @@ function categorias(){
     });f.append(q)}
     t.append(f);
   };
+  const ver1=el("div",null,"fila");ver1.append(el("span","ver solo:"));
+  cats.forEach(c=>{const b=btn(c.n+" ",()=>{filtro=c.id;vista="mes";pintar()},filtro===c.id);b.append(marca(c.id));ver1.append(b)});
+  t.append(ver1);
   cats.forEach(c=>editor(c));
   editor({n:"",c:COLORES[0],f:FORMAS[2]},true);
   app.append(t);
@@ -149,9 +165,9 @@ auth.onAuthStateChanged(u=>{
   if(escucha){escucha();escucha=null}
   notas=[];cats=BASE;aviso="";pintar();
   if(u)escucha=col.onSnapshot(s=>{
-    const c=s.docs.find(d=>d.id==="_cats");
+    const c=s.docs.find(d=>d.id==="_cats2");
     cats=c?c.data().lista:BASE;
-    notas=s.docs.filter(d=>d.id!=="_cats").map(d=>({...d.data(),id:d.id}));
+    notas=s.docs.filter(d=>d.id!=="_cats2").map(d=>({...d.data(),id:d.id}));
     aviso="";
     if(!(vista==="cats"&&app.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"))pintar();
   },fallo);

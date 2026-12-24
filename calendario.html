@@ -39,6 +39,22 @@ input,select{min-width:0;border:1px solid #ffb9d8;border-radius:10px;padding:4px
 .barra select{flex:1}
 p{text-align:center;margin:6px}
 </style>
+<style>
+#app{background:#fefbf2;border-color:#ffdcee;box-shadow:0 3px 0 #fff,0 5px 0 #ffdcee}
+button{border:0;border-radius:30px;padding:5px 11px;background:linear-gradient(100deg,#fff6fa,#ffdcee);box-shadow:none}
+button.on{background:#d9faef;box-shadow:none}
+button:hover{background:#eedaf5}
+.dia{border-radius:12px;padding:2px 0;background:none}
+.dia:hover{background:#eedaf5}
+.dia.hoy{background:#ffdcee}
+.dia.sel{background:#d9faef;border:0}
+.anillos i::after{background:#c99aad}
+.mes b,.tarjeta{border-color:#ffdcee}
+input,select{border-color:#ffdcee}
+.tarjeta h2{background:linear-gradient(#0000 55%,#ffdcee 55%)}
+.anillos.foto{left:0;right:0;top:0}
+.anillos img{width:100%;display:block}
+</style>
 </head>
 <body>
 <div id="bloc"><div class="anillos"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="app">cargando ♡&#xFE0E;</div></div>
@@ -99,7 +115,7 @@ function pintar(){
   const mover=n=>{ver=new Date(y,m+n,1);sel=clave(ver);editando=null;pintar();app.classList.remove("voltea");void app.offsetWidth;app.classList.add("voltea")};
   cab.append(btn("‹",()=>mover(-1)),el("h1",ver.toLocaleDateString("es",{month:"long",year:"numeric"})),btn("›",()=>mover(1)));
   const menu=el("div",null,"fila");
-  [["mes","calendario"],["lista","este mes"],["cats","categorías"]].forEach(([v,n])=>{if(v!==vista)menu.append(btn(n,()=>{vista=v;pintar()}))});
+  [["mes","calendario"],["lista","este mes"],["cats","categorías"]].forEach(([v,n])=>{menu.append(btn({mes:"✦ ",lista:"★ ",cats:"♡\uFE0E "}[v]+n,()=>{vista=v;pintar()},vista===v))});
   app.append(cab);
   if(aviso)app.append(el("p",aviso));
   if(vista==="cats"){categorias();return app.append(menu)}
@@ -172,6 +188,40 @@ auth.onAuthStateChanged(u=>{
     if(!(vista==="cats"&&app.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"))pintar();
   },fallo);
 });
+</script>
+<script>
+// si subes anillado.png, reemplaza los anillos dibujados
+const foto=new Image();
+foto.onload=()=>{const a=document.querySelector(".anillos");a.classList.add("foto");a.replaceChildren(foto)};
+foto.alt="";foto.src="anillado.png";
+
+// sonidos
+let ac;
+function nota(f,cuando=0,dur=.12,tipo="sine",vol=.06){
+  ac=ac||new AudioContext();ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+cuando;
+  o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+}
+function hojaSonido(){
+  ac=ac||new AudioContext();ac.resume();
+  const b=ac.createBuffer(1,ac.sampleRate*.25,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)*.08;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter();f.type="highpass";f.frequency.value=1800;
+  s.buffer=b;s.connect(f).connect(ac.destination);s.start();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const t=b.textContent;
+  if(t==="‹"||t==="›")hojaSonido();
+  else if(t==="✕"||t==="¿borrar?")nota(320,0,.15,"triangle");
+  else if(t!=="+ agregar"&&t!=="guardar")nota(b.classList.contains("dia")?1100:880);
+},true);
+const guardarBase=guardar;
+guardar=function(){
+  if(borrador.t.trim())[880,1175,1568].forEach((f,i)=>nota(f,i*.09,.25));
+  guardarBase();
+};
 </script>
 </body>
 </html>

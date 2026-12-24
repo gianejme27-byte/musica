@@ -4,40 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ahora viendo</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;scrollbar-width:none}
 *::-webkit-scrollbar{display:none}
+[hidden]{display:none!important}
 html,body{margin:0;background:transparent}
-body{font:700 11px "Trebuchet MS",Nunito,sans-serif;color:#35607e}
+body{font:12px "Love Ya Like A Sister",cursive;color:#6b4a40}
 .tele{position:relative;max-width:400px;margin:0 auto;aspect-ratio:1300/1000}
 .marco{position:absolute;inset:0;width:100%;z-index:2;pointer-events:none}
 .pantalla{position:absolute;left:14.5%;top:8%;width:73%;height:72%;overflow:hidden;display:flex;flex-direction:column;transition:scale .35s,filter .35s;
-background:radial-gradient(circle at 8% 15%,#0000 26px,#fff7 28px,#0000 34px,#fff5 36px,#0000 40px),radial-gradient(circle at 95% 85%,#0000 44px,#fff8 46px,#0000 56px,#fff4 60px,#0000 64px),linear-gradient(160deg,#8fcbee,#d9eefb 45%,#dcfae2 80%,#ffdcee)}
+background:radial-gradient(circle at 10% 18%,#0000 22px,#fffc 24px,#fff3 30px,#0000 32px),radial-gradient(circle at 93% 80%,#0000 38px,#fffc 40px,#fff3 52px,#0000 54px),radial-gradient(ellipse at 50% -30%,#fff 40%,#0000 70%),linear-gradient(165deg,#bfe9e1,#e6f7ef 50%,#fbf6e6)}
 .pantalla.off{scale:1 .006;filter:brightness(4)}
-.cont{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 4px;overflow-wrap:anywhere}
-h2{font-size:14px;margin:0 0 6px;color:#fff;text-shadow:0 1px 3px #2f6f99}
-button,input,select{font:inherit;color:inherit;min-width:0}
-button{cursor:pointer;border:1px solid #fff;border-radius:20px;padding:2px 10px;background:linear-gradient(#fffd,#fff6 48%,#b9dcf2aa 52%,#dff3ffcc);box-shadow:0 2px 5px #2f6f9955}
-button.sel,button:hover,button:focus-visible{outline:0;background:linear-gradient(#fff,#ffdcee 48%,#ffb9d8 52%,#ffd3e8);box-shadow:0 0 9px 2px #ffb9d8}
-.menu{display:flex;justify-content:space-around;align-items:center;height:100%}
-.menu button{width:30%;aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.menu svg{width:44%;fill:none;stroke:#2f6f99;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.tabs,.fila{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
-.tabs button.on{background:linear-gradient(#8fd0f5,#3f9fd6);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.grid button{padding:2px;border-radius:6px;aspect-ratio:2/3;overflow:hidden;font-size:9px}
+.cont{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 4px;overflow-wrap:anywhere;animation:entra .4s}
+@keyframes entra{from{opacity:0}}
+h2{font-weight:400;font-size:17px;margin:0 0 6px;color:#3f7f74;text-shadow:0 1px 0 #fff;border-bottom:1px solid #fff}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button{cursor:pointer;border:1px solid #fff;border-radius:20px;padding:2px 11px;background:linear-gradient(#fff,#f4fffb 48%,#cdeee4 52%,#e8faf2);box-shadow:0 2px 4px #3f7f7445,inset 0 0 0 1px #bfe3da}
+button.sel,button:hover,button:focus-visible{outline:0;box-shadow:0 0 10px 3px #fff,0 0 0 1px #8fcfc0}
+.centro{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.logo{width:56%;max-height:70%;object-fit:contain;animation:flota 4s ease-in-out infinite}
+@keyframes flota{50%{translate:0 -5px}}
+.centro .op{font-size:17px;width:58%;padding:6px}
+.op::before{content:"▶ ";font-size:10px;visibility:hidden}
+.op:hover::before,.op.sel::before,.op:focus-visible::before{visibility:visible}
+.tabs,.fila{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.tabs button.on{background:linear-gradient(#b9ebe0,#7fc9b8 52%,#a4ded0)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:3px}
+.grid button{padding:2px;border-radius:6px;aspect-ratio:2/3;overflow:hidden;font-size:10px}
 img.p{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px}
 .ver{display:flex;gap:10px}
-.ver>.poster{flex:none;width:38%;aspect-ratio:2/3;border:2px solid #fff;border-radius:6px;box-shadow:0 4px 8px #2f6f9966;background:#ffffff88}
-.ver>div:last-child{flex:1;min-width:0;background:#ffffff9c;border:1px solid #fff;border-radius:10px;padding:6px 8px}
-.ver p{margin:4px 0}
-.stars button{background:none;border:0;box-shadow:none;padding:0;font-size:16px;color:#e8559b}
-input,select{width:100%;margin-bottom:4px;padding:2px 7px;border:1px solid #8fcbee;border-radius:8px;background:#fffd}
-.barra{display:flex;justify-content:center;gap:5px;padding:4px;background:linear-gradient(#ffffffaa,#5fb2e299);border-top:1px solid #fff}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+.ver>.poster{flex:none;width:36%;align-self:flex-start;aspect-ratio:2/3;border:2px solid #fff;border-radius:6px;box-shadow:0 4px 8px #3f7f7455;background:#fff8}
+.ver>div:last-child{flex:1;min-width:0}
+.ver p{margin:4px 0;white-space:pre-wrap}
+.stars button{background:none;border:0;box-shadow:none;padding:0;font-size:17px;color:#d9a93f}
+input,select,textarea{width:100%;margin-bottom:5px;padding:3px 9px;border:1px solid #bfe3da;border-radius:10px;background:#fffd}
+textarea{height:96px;resize:none}
+.barra{display:flex;justify-content:center;gap:6px;padding:4px;background:linear-gradient(#fff9,#bfe9e1cc);border-top:1px solid #fff}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1}
 .power{position:absolute;left:47%;top:85.5%;width:8%;height:8%;z-index:3;background:none;border:0;box-shadow:none;border-radius:50%}
-.power:hover,.power:focus-visible{background:none;box-shadow:0 0 8px 3px #ffb9d8}
 </style>
 </head>
 <body>
@@ -46,7 +51,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
     <div class="cont" id="cont"></div>
     <div class="barra" id="barra">
       <button id="izq" aria-label="anterior">◀</button><button id="der" aria-label="siguiente">▶</button>
-      <button id="ok">aceptar</button><button id="atras">volver</button>
+      <button id="atras">volver</button>
     </div>
     <canvas id="ruido" width="96" height="72"></canvas>
   </div>
@@ -61,7 +66,7 @@ firebase.initializeApp({apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",authDom
 const auth=firebase.auth(),col=firebase.firestore().collection("tele");
 const $=id=>document.getElementById(id);
 const ESTADOS={serie:["viendo","terminada","por ver"],peli:["terminada","pendiente"]};
-let lista=[],vista="menu",tipo="serie",estado="viendo",actual=null,sel=-1,escucha=null,ac;
+let lista=[],vista="inicio",tipo="serie",estado="viendo",actual=null,sel=-1,escucha=null,ac;
 
 function el(tag,texto,clase){const e=document.createElement(tag);if(texto)e.textContent=texto;if(clase)e.className=clase;return e}
 function boton(texto,fn){const b=el("button",texto);b.type="button";b.onclick=fn;return b}
@@ -93,18 +98,25 @@ function pon(...partes){const c=$("cont");c.textContent="";c.append(...partes);c
 const filtrados=()=>lista.filter(x=>x.tipo===tipo&&x.estado===estado).sort((a,b)=>a.creado-b.creado);
 function ir(v){vista=v;pintar()}
 function pintar(){
+  if(vista==="inicio")return inicio();
   if(!auth.currentUser)return login();
   $("barra").hidden=false;
   if(vista==="menu")return menu();
   if(vista==="lista")return verLista();
   if(vista==="ver")return verTitulo();
 }
+function logo(){const i=el("img","","logo");i.src="logo.png";i.alt="mi videoteca";i.onerror=()=>i.replaceWith(el("h2","mi videoteca"));return i}
+function inicio(){
+  $("barra").hidden=true;
+  const m=el("div","","centro");
+  m.append(logo(),boton("presiona para empezar",()=>{blip(1300);estatica();ir("menu")}));
+  pon(m);
+}
 function menu(){
-  const m=el("div","","menu");
-  const op=(nombre,dibujo,fn)=>{const b=boton("",()=>{blip(1300);fn()});b.innerHTML='<svg viewBox="0 0 24 24">'+dibujo+'</svg>';b.append(nombre);m.append(b)};
-  op("series",'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>',()=>{tipo="serie";estado="viendo";ir("lista")});
-  op("pelis",'<path d="M4 10h16v10H4zM4 10l-1-4 16-3 1 4zM8 5l3 4M13 4l3 4"/>',()=>{tipo="peli";estado="terminada";ir("lista")});
-  op("agregar",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',()=>formulario());
+  const m=el("div","","centro");
+  [["series","serie","viendo"],["películas","peli","terminada"]].forEach(([n,t,e])=>{
+    const b=boton(n,()=>{blip(1300);tipo=t;estado=e;ir("lista")});b.className="op";m.append(b);
+  });
   pon(m);
 }
 function poster(x){
@@ -116,6 +128,7 @@ function verLista(){
   ESTADOS[tipo].forEach(e=>{const b=boton(e,()=>{blip();estado=e;pintar()});if(e===estado)b.className="on";tabs.append(b)});
   const l=filtrados();
   l.forEach(x=>{const b=boton("",()=>{actual=x.id;estatica();ir("ver")});b.title=x.titulo;b.append(poster(x));g.append(b)});
+  tabs.append(boton("+ agregar",()=>formulario()));
   pon(el("h2",tipo==="serie"?"series":"películas"),tabs,l.length?g:el("div","sin títulos todavía"));
 }
 function estrellas(valor,alTocar){
@@ -131,12 +144,21 @@ function verTitulo(){
   p.append(poster(x));
   info.append(el("h2",x.titulo),el("p",x.estado));
   if(x.tipo==="serie"&&x.episodio)info.append(el("p","voy en: "+x.episodio));
-  info.append(estrellas(x.estrellas,n=>{blip();guardar({...x,estrellas:n})}),boton("editar",()=>formulario(x)));
+  info.append(estrellas(x.estrellas,n=>{blip();guardar({...x,estrellas:n})}),el("p",x.resena||"todavía sin reseña"),boton(x.resena?"editar reseña":"escribir reseña",()=>resena(x)),boton("editar",()=>formulario(x)));
   caja.append(p,info);pon(caja);
 }
+function resena(x){
+  vista="resena";actual=x.id;
+  const t=el("textarea"),f=el("div","","fila");
+  t.value=x.resena||"";t.placeholder="lo que pensé...";t.setAttribute("aria-label","reseña");
+  f.append(boton("guardar",()=>{const n={...x,resena:t.value.trim()};lista=lista.map(y=>y.id===x.id?n:y);guardar(n);ir("ver")}),boton("cancelar",()=>ir("ver")));
+  pon(el("h2",x.titulo),t,f);
+}
 function formulario(x){
-  vista="form";
-  const d=x?{...x}:{id:Date.now().toString(36),titulo:"",tipo:"serie",estado:"viendo",episodio:"",estrellas:0,poster:"",creado:Date.now()};
+  $("barra").hidden=false;
+  const antes=x?"ver":"lista";
+  vista="form";actual=x?x.id:actual;
+  const d=x?{...x}:{id:Date.now().toString(36),titulo:"",tipo:"serie",estado:"viendo",episodio:"",estrellas:0,resena:"",poster:"",creado:Date.now()};
   const titulo=el("input"),t=el("select"),es=el("select"),ep=el("input"),archivo=el("input");
   titulo.placeholder="título";titulo.value=d.titulo;ep.placeholder="episodio (ej: t1 e3)";ep.value=d.episodio;
   t.add(new Option("serie","serie"));t.add(new Option("película","peli"));t.value=d.tipo;
@@ -165,6 +187,8 @@ function formulario(x){
     if(q.textContent==="quitar")return q.textContent="¿segura?";
     col.doc(x.id).delete().catch(fallo);lista=lista.filter(y=>y.id!==x.id);ir("lista");
   });fila.append(q)}
+  if(!x){t.value=tipo;cambia()}
+  fila.append(boton("cancelar",()=>ir(antes)));
   pon(el("h2",x?"editar":"agregar"),titulo,t,es,ep,fila,archivo);
 }
 function login(){
@@ -185,6 +209,7 @@ function mover(paso){
     return;
   }
   const b=[...$("cont").querySelectorAll("button")];
+  estatica();
   if(!b.length)return;
   sel=sel<0?(paso>0?0:b.length-1):(sel+paso+b.length)%b.length;
   b.forEach((x,i)=>x.classList.toggle("sel",i===sel));b[sel].scrollIntoView({block:"nearest"});
@@ -192,12 +217,12 @@ function mover(paso){
 $("izq").onclick=()=>mover(-1);
 $("der").onclick=()=>mover(1);
 $("ok").onclick=()=>{const b=$("cont").querySelectorAll("button")[sel];if(b)b.click()};
-$("atras").onclick=()=>{blip(600);ir(vista==="ver"?"lista":"menu")};
-$("power").onclick=()=>{const p=$("pantalla");p.classList.toggle("off");if(!p.classList.contains("off"))estatica()};
+$("atras").onclick=()=>{blip(600);ir(vista==="resena"?"ver":vista==="ver"||vista==="form"?"lista":vista==="lista"?"menu":"inicio")};
+$("power").onclick=()=>{const p=$("pantalla");p.classList.toggle("off");if(!p.classList.contains("off")){estatica();ir("inicio")}};
 
 auth.onAuthStateChanged(u=>{
   if(escucha){escucha();escucha=null}
-  lista=[];vista="menu";pintar();
+  lista=[];vista=vista==="inicio"?"inicio":"menu";pintar();
   if(u)escucha=col.onSnapshot(s=>{
     lista=s.docs.map(x=>({...x.data(),id:x.id}));
     if(vista==="lista"||vista==="ver")pintar();

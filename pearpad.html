@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pear pad</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+html,body{margin:0;background:transparent}
+body{font:600 13px "Cormorant Garamond",Georgia,serif;color:#8a4968}
+.pad{position:relative;width:100%;max-width:360px;margin:8px auto;aspect-ratio:665/411}
+.pad.sacude{animation:sacude .45s ease}
+.pad>img.base{display:block;width:100%;pointer-events:none}
+.pad>*:not(.base){position:absolute}
+button,input{font:inherit;color:inherit;min-width:0}
+button{cursor:pointer;background:#ffdcee;border:1px solid #ffb9d8;border-radius:10px;padding:1px 8px}
+input[type=text],input[type=email],input[type=password]{width:100%;border:1px solid #ffb9d8;border-radius:6px;padding:1px 6px;background:#fff}
+.zona{background:none;border:0;border-radius:6px;padding:0}
+.pantalla{left:32%;top:23%;width:48%;height:41%;padding:4px 6px;overflow-y:auto;cursor:pointer;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:3px}
+.pantalla b{font-weight:400;color:#9b00e8}
+.pantalla span{white-space:pre-wrap;font-size:13px;margin:auto 0;text-align:center}
+.animo{left:50%;top:65%;width:29%;height:6.5%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9b00e8}
+.foto{left:15.3%;top:36%;width:15.5%;height:23.2%;background:center/cover no-repeat}
+.home{left:55%;top:76%;width:8%;height:13%}
+.fotos{left:6.8%;top:52%;width:6.5%;height:12%}
+.zona:hover{box-shadow:0 0 8px 3px #ffb9d8}
+.panel{left:11%;top:3%;width:78%;height:94%;z-index:3;overflow-y:auto;background:#fffafd;border:2px solid #ffb9d8;border-radius:12px;box-shadow:0 8px 20px #8a496855;padding:6px 10px;scale:0;transform-origin:56% 45%;transition:scale .3s,visibility .3s;visibility:hidden}
+.panel.abierto{scale:1;visibility:visible}
+.panel h3{margin:0 0 5px;font-size:14px;font-weight:400;padding-right:26px}
+.panel input{margin-bottom:3px}
+.x{position:sticky;top:0;float:right;z-index:1}
+.fila{display:flex;align-items:center;gap:4px;margin:3px 0}
+.fila span{flex:1;overflow-wrap:anywhere}
+.fila img{width:40px;height:37px;object-fit:cover;border-radius:5px}
+.hecha{text-decoration:line-through;opacity:.65}
+.chispa{left:56%;top:44%;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:4;box-shadow:0 0 8px #fff}
+@keyframes sacude{25%{rotate:-4deg}50%{rotate:4deg}75%{rotate:-2deg}}
+@media(prefers-reduced-motion:reduce){.pad.sacude{animation:none}.panel{transition:none}}
+.pantalla b{font:700 9px Orbitron,sans-serif;letter-spacing:.5px;text-shadow:0 0 6px #e7b8ff}
+.pantalla span{font-size:14px;line-height:1.15;color:#4a3a45;text-shadow:0 0 6px #ffc4df}
+.animo{font:700 8px/15px Orbitron,sans-serif;text-shadow:0 0 6px #e7b8ff}
+.pantalla.web{left:32%;top:22.4%;width:48.2%;height:50.6%;padding:0;gap:0;cursor:default;background:linear-gradient(#fff 60%,#d8f4fb);font:11px Tahoma,Verdana,sans-serif;color:#555}
+.pantalla.web:hover{box-shadow:none}
+.cinta{flex:none;display:flex;justify-content:space-between;padding:2px 6px;background:linear-gradient(#ff9ccb,#e8559b);color:#fff;font:700 8px Orbitron,sans-serif}
+.web label{display:flex;align-items:center;gap:4px;margin:4px 8px 0;font-size:9px}
+.web label span{flex:none;width:30px;margin:0;font:9px Tahoma,sans-serif;text-align:right;text-shadow:none;color:#555}
+.web input[type]{height:19px;font-size:10px;border:1px solid #9bb8c9;border-radius:2px}
+.web button{align-self:flex-end;margin:4px 8px 0;font:700 9px Tahoma,sans-serif;color:#5a3b00;background:linear-gradient(#fff3a6,#ffc629);border:1px solid #c98f00;border-radius:3px}
+.web small{margin:auto 8px 2px;font-size:8px;color:#c0306e}
+.pad{animation:flota 3s ease-in-out infinite}
+.pad.sacude{animation:flota 3s ease-in-out infinite,sacude .45s ease}
+.pad:focus-within,.pad:has(.abierto){animation-play-state:paused}
+.pad>img.base{filter:drop-shadow(0 14px 18px #ff96c866)}
+.chispa{width:13px;height:13px}
+@keyframes flota{50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){.pad,.pad.sacude{animation:none}}
+</style>
+</head>
+<body>
+<div class="pad" id="pad">
+  <img class="base" src="pearpad.png" alt="PearPad">
+  <button class="zona foto" id="foto" aria-label="editar metas y foto"></button>
+  <div class="pantalla" id="pantalla" tabindex="0"></div>
+  <div class="animo" id="animo"></div>
+  <button class="zona home" id="home" aria-label="metas del mes"></button>
+  <button class="zona fotos" id="fotos" aria-label="archivo"></button>
+  <div class="panel" id="panel"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",authDomain:"mi-bitacora-cd290.firebaseapp.com",projectId:"mi-bitacora-cd290",appId:"1:968079052808:web:6a7bd98e9345506d3041bd"});
+const auth=firebase.auth(),col=firebase.firestore().collection("pearpad");
+const $=id=>document.getElementById(id);
+const hoy=new Date(),MES=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0");
+const nombreMes=id=>new Date(id+"-15").toLocaleDateString("es-PE",{month:"long",year:"numeric"});
+let meses={},k=-1,sono=false,escucha=null,vista=null;
+const actual=()=>meses[MES]||{metas:[],foto:""};
+function el(tag,texto,clase){const e=document.createElement(tag);if(texto)e.textContent=texto;if(clase)e.className=clase;return e}
+function boton(texto,fn){const b=el("button",texto);b.type="button";b.onclick=fn;return b}
+function entrada(tipo,pista,valor){const i=el("input");i.type=tipo;i.placeholder=pista;i.value=valor||"";i.setAttribute("aria-label",pista);return i}
+const fallo=e=>{$("animo").textContent="error: "+(e.code||e.message)};
+const grabar=d=>col.doc(MES).set(d).catch(fallo);
+
+function sonido(){
+  if(sono)return;sono=true;
+  const pling=()=>{
+    const ac=new AudioContext();
+    [880,1319,1760].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.35)});
+  };
+  new Audio("pear-sonido.mp3").play().catch(pling);
+}
+function efectos(){
+  const p=$("pad");p.classList.remove("sacude");void p.offsetWidth;p.classList.add("sacude");
+  for(let i=0;i<18;i++){
+    const c=el("div","","chispa");c.style.background=["#ffb2d6","#ff1f8b","#008080","#fff7fb"][i%4];p.append(c);
+    const a=Math.random()*6.28,v=40+Math.random()*100;
+    c.animate([{opacity:1},{translate:Math.cos(a)*v+"px "+Math.sin(a)*v+"px",scale:0,opacity:0}],{duration:500+Math.random()*600,easing:"ease-out"}).onfinish=()=>c.remove();
+  }
+}
+function limpiar(){
+  $("pantalla").classList.remove("web");$("pantalla").textContent="";
+  $("animo").getAnimations().forEach(x=>x.cancel());$("animo").textContent="";
+}
+function abre(e,duracion,espera,pasos){
+  e.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:duracion,delay:espera,easing:"steps("+pasos+")",fill:"backwards"});
+}
+function estado(texto){limpiar();$("pantalla").append(el("span",texto))}
+function siguiente(){
+  const m=actual().metas;
+  if(!m.length)return estado("toca tu foto para agregar la primera meta");
+  k=(k+1)%m.length;sonido();efectos();limpiar();
+  const meta=m[k],nom=el("b","HEART:"),txt=el("span",(meta.lista?"✓ ":"")+meta.texto);
+  $("pantalla").append(nom,txt);$("animo").textContent=meta.animo;
+  abre(nom,500,0,10);abre(txt,1500,500,40);abre($("animo"),900,2000,14);
+}
+function login(){
+  limpiar();
+  const web=$("pantalla");web.classList.add("web");
+  const cinta=el("div","","cinta");cinta.append(el("i","TheSlap.com"),el("i","members"));
+  const em=entrada("email",""),pw=entrada("password",""),aviso=el("small","members only ♡");
+  em.setAttribute("aria-label","correo");pw.setAttribute("aria-label","contraseña");
+  const entrar=()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value).catch(()=>aviso.textContent="ups, correo o clave incorrectos");
+  pw.onkeydown=e=>{if(e.key==="Enter")entrar()};
+  const fila=(t,i)=>{const l=el("label");l.append(el("span",t),i);return l};
+  web.append(cinta,fila("email",em),fila("clave",pw),boton("log in",entrar),aviso);
+}
+
+function cerrar(){vista=null;$("panel").classList.remove("abierto")}
+function abrir(titulo){
+  const p=$("panel");p.textContent="";
+  const x=boton("×",cerrar);x.className="x";x.setAttribute("aria-label","cerrar");
+  p.append(x,el("h3",titulo));p.classList.add("abierto");return p;
+}
+function editor(n){
+  vista=null;
+  const p=abrir("editar "+nombreMes(MES)),d=actual(),meta=d.metas[n];
+  const texto=entrada("text","este mes quiero…",meta&&meta.texto),animo=entrada("text","si lo cumplo me sentiré…",meta&&meta.animo);
+  const guardar=()=>{
+    if(!texto.value.trim())return texto.focus();
+    const metas=[...actual().metas],nueva={texto:texto.value.trim(),animo:animo.value.trim(),lista:meta?meta.lista:false};
+    if(meta)metas[n]=nueva;else metas.push(nueva);
+    grabar({...actual(),metas});editor();
+  };
+  const archivo=el("input");archivo.type="file";archivo.accept="image/*";archivo.hidden=true;
+  archivo.onchange=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=el("canvas");c.width=300;c.height=278;
+      const e=Math.max(300/img.width,278/img.height),w=img.width*e,h=img.height*e;
+      c.getContext("2d").drawImage(img,(300-w)/2,(278-h)/2,w,h);
+      grabar({...actual(),foto:c.toDataURL("image/jpeg",.85)});URL.revokeObjectURL(img.src);
+    };
+    img.src=URL.createObjectURL(archivo.files[0]);
+  };
+  p.append(texto,animo,boton(meta?"guardar cambios":"agregar",guardar)," ",boton("cambiar foto",()=>archivo.click()),archivo);
+  d.metas.forEach((m,i)=>{
+    const f=el("div","","fila");
+    f.append(el("span",m.texto),boton("✎",()=>editor(i)),boton("quitar",e=>{
+      const b=e.target;if(b.textContent==="quitar")return b.textContent="¿segura?";
+      grabar({...actual(),metas:actual().metas.filter((_,j)=>j!==i)});k=-1;editor();
+    }));
+    p.append(f);
+  });
+}
+function inicio(){
+  const p=abrir("home · "+nombreMes(MES));vista=inicio;
+  actual().metas.forEach((m,i)=>{
+    const f=el("label","","fila"),c=el("input");c.type="checkbox";c.checked=m.lista;
+    c.onchange=()=>{const metas=actual().metas.map((x,j)=>j===i?{...x,lista:c.checked}:x);grabar({...actual(),metas})};
+    f.append(c,el("span",m.texto,m.lista?"hecha":""));p.append(f);
+  });
+  p.append(boton("editar",()=>editor())," ",boton("log out",()=>auth.signOut()));
+}
+function album(){
+  const p=abrir("mis meses");vista=album;
+  Object.keys(meses).sort().reverse().forEach(id=>{
+    const d=meses[id],f=el("div","","fila");
+    if(d.foto){const i=el("img");i.src=d.foto;i.alt="";f.append(i)}
+    f.append(el("span",nombreMes(id)+": "+d.metas.map(m=>(m.lista?"✓ ":"")+m.texto).join(", ")));p.append(f);
+  });
+}
+
+const conSesion=fn=>()=>auth.currentUser?fn():login();
+$("foto").onclick=conSesion(()=>editor());
+$("home").onclick=conSesion(inicio);
+$("fotos").onclick=conSesion(album);
+$("pantalla").onclick=()=>{if(auth.currentUser)siguiente()};
+$("pantalla").onkeydown=e=>{if(e.key==="Enter"&&auth.currentUser&&e.target===$("pantalla"))siguiente()};
+addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
+
+auth.onAuthStateChanged(u=>{
+  if(escucha){escucha();escucha=null}
+  meses={};k=-1;cerrar();$("foto").style.backgroundImage="";
+  if(!u)return login();
+  estado("toca para ver tu estado");
+  escucha=col.onSnapshot(s=>{
+    meses={};s.forEach(x=>meses[x.id]=x.data());
+    $("foto").style.backgroundImage=actual().foto?"url("+actual().foto+")":"";
+    if(vista)vista();
+  },fallo);
+});
+</script>
+</body>
+</html>

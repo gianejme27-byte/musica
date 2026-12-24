@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cajita de recuerdos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@500;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:transparent;font-family:Nunito,sans-serif;color:#4a2f33}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;outline:none}
+button:focus-visible{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #b4556a)}
+#escena{position:absolute;left:50%;top:50%;width:600px;height:800px;perspective:1600px}
+
+/* ---------- caja ---------- */
+.base,.tapa{position:absolute;left:90px;top:350px;width:420px;height:420px;border-radius:50%}
+.base{background:#8fb0c4;padding:14px;box-shadow:inset 0 2px 0 #cfe2ec,0 10px 0 #6d8fa4,0 24px 30px rgba(40,25,20,.35)}
+.fondo{width:100%;height:100%;border-radius:50%;background:#f3e6d3 center/cover;box-shadow:inset 0 8px 18px rgba(80,50,30,.4)}
+.tapa{z-index:5;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.4,.1,.2,1.15);cursor:pointer}
+.cara{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;background:center/cover;overflow:hidden}
+.fuera{background-color:#a9c6d8;box-shadow:inset 0 0 0 12px #8fb0c4,inset 0 0 0 15px #e9f3f8,inset 0 -30px 60px rgba(40,70,90,.25);transform:translateZ(1px)}
+.dentro{background-color:#c5d9e4;box-shadow:inset 0 0 0 12px #8fb0c4,inset 0 0 40px rgba(40,70,90,.3);transform:rotateX(180deg) translateZ(1px);font:34px 'Gochi Hand',cursive}
+.etiqueta{background:#fbf5ea;padding:14px 34px;border-radius:40px;text-align:center;font:34px/1 'Gochi Hand',cursive;box-shadow:0 5px 10px rgba(40,50,70,.35)}
+.etiqueta small{display:block;font:800 12px Nunito,sans-serif;margin-top:6px;opacity:.7}
+.abierta .tapa{transform:rotateX(130deg)}
+
+/* ---------- objetos ---------- */
+.cosas{position:absolute;left:90px;top:350px;width:420px;height:420px;z-index:2;visibility:hidden;transition:visibility 0s .4s}
+.abierta .cosas{visibility:visible}
+.cosa{position:absolute;transition:transform .2s,filter .2s;filter:drop-shadow(0 6px 5px rgba(60,35,20,.4));transform:rotate(var(--g))}
+.cosa:hover{transform:rotate(var(--g)) translateY(-7px) scale(1.06);z-index:3}
+.cosa>img{width:100%;height:100%;object-fit:contain;display:block}
+.dib{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;font:22px/1 'Gochi Hand',cursive}
+
+.d-polaroid{background:#fff;padding:8px 8px 30px;position:relative}
+.d-polaroid::before{content:"";width:100%;height:100%;background:linear-gradient(#cdb9b0,#a98f88)}
+.d-polaroid span{position:absolute;bottom:4px;left:0;right:0}
+.d-boleto{background:#f2c66d;border-radius:8px;border:4px double #7d4f1d;-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.d-dvd{border-radius:50%;background:radial-gradient(circle,#0000 0 9px,#eee 10px 22px,#0000 23px),conic-gradient(#d9e3ea,#f4c9dd,#c9e8d8,#d9e3ea,#c6d0f2,#f7e9b8,#d9e3ea);align-items:flex-end;padding-bottom:14px}
+.d-carta{background:linear-gradient(32deg,#0000 49.5%,#d9b9a6 50%,#0000 51%),linear-gradient(-32deg,#0000 49.5%,#d9b9a6 50%,#0000 51%),#fdf1e4;border-radius:4px;position:relative}
+.d-carta::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#a8344a;box-shadow:inset 0 0 0 4px #c2556a;top:34px}
+.d-carta span{position:absolute;bottom:6px}
+.d-llavero{position:relative;align-items:flex-end}
+.d-llavero::before{content:"";position:absolute;top:0;width:44px;height:44px;border-radius:50%;border:6px solid #b9bcc4}
+.d-llavero span{width:76px;height:76px;border-radius:24px;background:#e58ca0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 3px 0 #f8c3ce}
+.d-libro{background:linear-gradient(90deg,#5c2b39 0 14px,#7d3c4d 14px);border-radius:4px 10px 10px 4px;color:#f6dfb9;box-shadow:inset -8px 0 0 #efe3cc}
+.d-comida{border-radius:50%;background:radial-gradient(circle at 30% 30%,#5a3320 7px,#0000 8px),radial-gradient(circle at 68% 25%,#5a3320 6px,#0000 7px),radial-gradient(circle at 72% 70%,#5a3320 8px,#0000 9px),radial-gradient(circle at 30% 74%,#5a3320 6px,#0000 7px),#d99a55;box-shadow:inset 0 -6px 0 #b9773a}
+.d-cuarzos{background:#8d78ad;border-radius:30% 30% 48% 48%;color:#fff;position:relative;box-shadow:inset 0 -10px 18px rgba(40,20,70,.35)}
+.d-cuarzos::before{content:"";position:absolute;top:18px;left:8%;right:8%;height:7px;border-radius:4px;background:#f0d58c}
+
+/* ---------- tarjeta ---------- */
+#velo{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center}
+#velo.ver{display:flex}
+.tarjeta{position:relative;width:420px;max-height:560px;overflow:auto;background:#fffaf1;border-radius:16px;padding:30px 28px;text-align:center;box-shadow:0 0 0 6px #fff,0 20px 50px rgba(30,15,10,.55);animation:sale .3s ease-out}
+@keyframes sale{from{transform:scale(.6) translateY(40px);opacity:0}}
+.tarjeta h2{font:400 36px 'Gochi Hand',cursive;margin-bottom:10px}
+.tarjeta img{max-width:100%;max-height:250px;border-radius:8px;margin-bottom:12px}
+.tarjeta p{font-size:17px;line-height:1.6;white-space:pre-line}
+#cerrar{position:absolute;top:8px;right:12px;font-size:28px;line-height:1}
+</style>
+</head>
+<body>
+<div id="escena">
+  <div class="base"><div class="fondo" id="fondo"></div></div>
+  <div class="cosas" id="cosas"></div>
+  <div class="tapa" id="tapa" role="button" tabindex="0" aria-label="abrir o cerrar la cajita">
+    <div class="cara fuera" id="fuera"><div class="etiqueta">ábreme<small>mi cajita de recuerdos</small></div></div>
+    <div class="cara dentro" id="dentro">sobre mí</div>
+  </div>
+  <div id="velo"><div class="tarjeta" role="dialog">
+    <button id="cerrar" aria-label="cerrar">&times;</button>
+    <h2 id="t"></h2><img id="f" alt=""><p id="p"></p>
+  </div></div>
+</div>
+
+<script>
+/* =================  EDITA AQUÍ  =================
+   texto: lo que sale al tocar (\n = salto de línea)
+   foto:  imagen o gif que sale dentro de la tarjeta
+   Si la imagen no existe todavía, no pasa nada.          */
+const COSAS = [
+ {id:"polaroid",nombre:"yo",    titulo:"Sobre mí",        foto:"caja/foto-yo.jpg",     texto:"Nombre: ...\nCumple: ...\nSoy de: ...\nEstudio: ..."},
+ {id:"boleto",  nombre:"música",titulo:"Mi música",       foto:"caja/foto-musica.jpg", texto:"Artista: ...\nCanción: ...\nÁlbum: ..."},
+ {id:"dvd",     nombre:"pelis", titulo:"Pelis y series",  foto:"caja/foto-pelis.jpg",  texto:"Peli favorita: ...\nSerie favorita: ..."},
+ {id:"carta",   nombre:"léeme", titulo:"Una cartita",     foto:"caja/foto-carta.jpg",  texto:"Holi, gracias por abrir mi cajita..."},
+ {id:"llavero", nombre:"sí/no", titulo:"Me gusta / No me gusta", foto:"caja/foto-llavero.jpg", texto:"Me gusta: ...\n\nNo me gusta: ..."},
+ {id:"libro",   nombre:"libros",titulo:"Libros favoritos",foto:"caja/foto-libros.jpg", texto:"1. ...\n2. ...\n3. ..."},
+ {id:"comida",  nombre:"yum",   titulo:"Comida favorita", foto:"caja/foto-comida.jpg", texto:"..."},
+ {id:"cuarzos", nombre:"signo", titulo:"Mi signo",        foto:"caja/foto-signo.jpg",  texto:"Sol: ...\nLuna: ...\nAscendente: ..."}
+];
+/* posición de cada objeto: x, y, ancho, alto, giro */
+const LUGAR = {
+  polaroid:[60,82,100,120,-9], boleto:[140,28,140,68,4], dvd:[255,90,100,100,0],
+  carta:[147,156,130,86,-4],   llavero:[40,205,76,100,8], libro:[277,202,86,120,8],
+  comida:[214,286,72,72,0],    cuarzos:[121,268,78,80,-6]
+};
+/* ================================================= */
+
+const $ = id => document.getElementById(id);
+
+/* si subes tu propio dibujo (caja/NOMBRE.png) reemplaza al de ejemplo */
+function probar(src, listo){ const i = new Image(); i.onload = () => listo(i); i.src = src; }
+
+COSAS.forEach(c => {
+  const [x,y,w,h,g] = LUGAR[c.id];
+  const b = document.createElement("button");
+  b.className = "cosa"; b.setAttribute("aria-label", c.titulo);
+  b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--g:${g}deg`;
+  b.innerHTML = `<div class="dib d-${c.id}"><span>${c.nombre}</span></div>`;
+  probar(`caja/${c.id}.png`, img => { img.alt = ""; b.replaceChildren(img); });
+  b.onclick = () => ver(c);
+  $("cosas").appendChild(b);
+});
+
+probar("caja/tapa.png",   () => { $("fuera").style.backgroundImage = "url(caja/tapa.png)"; $("fuera").innerHTML = ""; });
+probar("caja/dentro.png", () => { $("dentro").style.backgroundImage = "url(caja/dentro.png)"; $("dentro").textContent = ""; });
+probar("caja/fondo.png",  () => { $("fondo").style.backgroundImage = "url(caja/fondo.png)"; });
+
+function ver(c){
+  clic(700);
+  $("t").textContent = c.titulo;
+  $("p").textContent = c.texto;
+  const f = $("f");
+  f.style.display = "none";
+  f.onload = () => f.style.display = "inline";
+  f.removeAttribute("src"); f.src = c.foto;
+  $("velo").classList.add("ver");
+}
+function cerrar(){ $("velo").classList.remove("ver"); }
+$("cerrar").onclick = cerrar;
+$("velo").onclick = e => { if (e.target === $("velo")) cerrar(); };
+addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+function alternar(){ clic(220); $("escena").classList.toggle("abierta"); }
+$("tapa").onclick = alternar;
+$("tapa").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } };
+
+let audio;
+function clic(tono){
+  try{
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime;
+    o.type = "triangle";
+    o.frequency.setValueAtTime(tono, t);
+    o.frequency.exponentialRampToValueAtTime(tono/2, t + .09);
+    v.gain.setValueAtTime(.12, t);
+    v.gain.exponentialRampToValueAtTime(.001, t + .1);
+    o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .1);
+  }catch(e){}
+}
+
+function ajustar(){
+  const s = Math.min(innerWidth/600, innerHeight/800);
+  $("escena").style.transform = `translate(-50%,-50%) scale(${s})`;
+}
+addEventListener("resize", ajustar); ajustar();
+</script>
+</body>
+</html>

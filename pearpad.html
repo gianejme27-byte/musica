@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pear pad</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;scrollbar-width:none}
 *::-webkit-scrollbar{display:none}
@@ -25,7 +25,6 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
 .foto{left:15.3%;top:36%;width:15.5%;height:23.2%;background:center/cover no-repeat}
 .home{left:55%;top:76%;width:8%;height:13%}
 .fotos{left:6.8%;top:52%;width:6.5%;height:12%}
-.zona:hover{box-shadow:0 0 8px 3px #ffb9d8}
 .panel{left:11%;top:3%;width:78%;height:94%;z-index:3;overflow-y:auto;background:#fffafd;border:2px solid #ffb9d8;border-radius:12px;box-shadow:0 8px 20px #8a496855;padding:6px 10px;scale:0;transform-origin:56% 45%;transition:scale .3s,visibility .3s;visibility:hidden}
 .panel.abierto{scale:1;visibility:visible}
 .panel h3{margin:0 0 5px;font-size:14px;font-weight:400;padding-right:26px}
@@ -35,7 +34,6 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
 .fila span{flex:1;overflow-wrap:anywhere}
 .fila img{width:40px;height:37px;object-fit:cover;border-radius:5px}
 .hecha{text-decoration:line-through;opacity:.65}
-.chispa{left:56%;top:44%;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:4;box-shadow:0 0 8px #fff}
 @keyframes sacude{25%{rotate:-4deg}50%{rotate:4deg}75%{rotate:-2deg}}
 @media(prefers-reduced-motion:reduce){.pad.sacude{animation:none}.panel{transition:none}}
 .pantalla b{font:700 9px Orbitron,sans-serif;letter-spacing:.5px;text-shadow:0 0 6px #e7b8ff}
@@ -51,11 +49,33 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
 .web small{margin:auto 8px 2px;font-size:8px;color:#c0306e}
 .pad{animation:flota 3s ease-in-out infinite}
 .pad.sacude{animation:flota 3s ease-in-out infinite,sacude .45s ease}
-.pad:focus-within,.pad:has(.abierto){animation-play-state:paused}
+.pad:has(input:focus),.pad:has(.abierto){animation-play-state:paused}
 .pad>img.base{filter:drop-shadow(0 14px 18px #ff96c866)}
-.chispa{width:13px;height:13px}
 @keyframes flota{50%{translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){.pad,.pad.sacude{animation:none}}
+.pantalla span{font:700 11px/1.45 Tahoma,Verdana,sans-serif;color:#000}
+.animo{font:400 10px/15px Tahoma,Verdana,sans-serif;color:#9b00e8}
+.pad.gira{animation:flota 3s ease-in-out infinite,gira 1s cubic-bezier(.25,1,.5,1)}
+@keyframes gira{50%{scale:.6;rotate:180deg}100%{rotate:360deg}}
+.web .carga{margin:auto;width:70%;text-align:center}
+.barra{height:8px;margin-top:5px;border:1px solid #c0306e;border-radius:5px;background:#fff;overflow:hidden}
+.barra::after{content:"";display:block;height:100%;background:linear-gradient(#ff9ccb,#e8559b);animation:llena 1.7s steps(12) both}
+@keyframes llena{from{width:0}}
+.panel{padding:0 0 6px;border-radius:6px;background:linear-gradient(#fff 60%,#d8f4fb);font:10px Tahoma,Verdana,sans-serif;color:#555}
+.panel>:not(.cinta):not(.menu){margin-left:8px;margin-right:8px}
+.panel .cinta{position:sticky;top:0;z-index:2;align-items:center}
+.cinta button{padding:0 5px;border:0;background:#fff;color:#c0306e;border-radius:3px}
+.cinta::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:0;background:#ffc629}
+.abierto .cinta::after{animation:pagina .8s ease-out}
+@keyframes pagina{from{width:0}99%{width:100%}}
+.menu{display:flex;gap:10px;padding:2px 8px;background:#d8f4fb;border-bottom:1px solid #9bb8c9}
+.menu button{border:0;background:none;padding:0;font-size:9px;color:#06c;text-decoration:underline}
+.panel h3{margin-top:5px;margin-bottom:4px;font:700 11px Tahoma,Verdana,sans-serif;color:#c0306e;border-bottom:1px dotted #e8559b;padding:0}
+.panel input[type=text]{display:block;width:calc(100% - 16px);border:1px solid #9bb8c9;border-radius:2px;height:20px}
+.panel>button,.fila button{font:700 9px Tahoma,sans-serif;color:#5a3b00;background:linear-gradient(#fff3a6,#ffc629);border:1px solid #c98f00;border-radius:3px;margin-left:8px}
+.panel .fila{border-bottom:1px solid #e3eef3;padding-bottom:2px}
+.zona{transition:box-shadow .5s}
+.zona:hover,.zona:focus-visible{box-shadow:0 0 8px 3px #ffb9d8}
 </style>
 </head>
 <body>
@@ -94,12 +114,7 @@ function sonido(){
   new Audio("pear-sonido.mp3").play().catch(pling);
 }
 function efectos(){
-  const p=$("pad");p.classList.remove("sacude");void p.offsetWidth;p.classList.add("sacude");
-  for(let i=0;i<18;i++){
-    const c=el("div","","chispa");c.style.background=["#ffb2d6","#ff1f8b","#008080","#fff7fb"][i%4];p.append(c);
-    const a=Math.random()*6.28,v=40+Math.random()*100;
-    c.animate([{opacity:1},{translate:Math.cos(a)*v+"px "+Math.sin(a)*v+"px",scale:0,opacity:0}],{duration:500+Math.random()*600,easing:"ease-out"}).onfinish=()=>c.remove();
-  }
+  const p=$("pad");p.classList.remove("gira");void p.offsetWidth;p.classList.add("gira");
 }
 function limpiar(){
   $("pantalla").classList.remove("web");$("pantalla").textContent="";
@@ -113,9 +128,9 @@ function siguiente(){
   const m=actual().metas;
   if(!m.length)return estado("toca tu foto para agregar la primera meta");
   k=(k+1)%m.length;sonido();efectos();limpiar();
-  const meta=m[k],nom=el("b","HEART:"),txt=el("span",(meta.lista?"✓ ":"")+meta.texto);
+  const meta=m[k],nom=el("b","MIRANDA:"),txt=el("span",(meta.lista?"✓ ":"")+meta.texto);
   $("pantalla").append(nom,txt);$("animo").textContent=meta.animo;
-  abre(nom,500,0,10);abre(txt,1500,500,40);abre($("animo"),900,2000,14);
+  abre(nom,500,1000,10);abre(txt,2000,1500,40);abre($("animo"),1200,3500,14);
 }
 function login(){
   limpiar();
@@ -123,7 +138,7 @@ function login(){
   const cinta=el("div","","cinta");cinta.append(el("i","TheSlap.com"),el("i","members"));
   const em=entrada("email",""),pw=entrada("password",""),aviso=el("small","members only ♡");
   em.setAttribute("aria-label","correo");pw.setAttribute("aria-label","contraseña");
-  const entrar=()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value).catch(()=>aviso.textContent="ups, correo o clave incorrectos");
+  const entrar=()=>(entrando=true,auth.signInWithEmailAndPassword(em.value.trim(),pw.value)).catch(()=>(entrando=false,aviso.textContent="ups, correo o clave incorrectos"));
   pw.onkeydown=e=>{if(e.key==="Enter")entrar()};
   const fila=(t,i)=>{const l=el("label");l.append(el("span",t),i);return l};
   web.append(cinta,fila("email",em),fila("clave",pw),boton("log in",entrar),aviso);
@@ -131,9 +146,12 @@ function login(){
 
 function cerrar(){vista=null;$("panel").classList.remove("abierto")}
 function abrir(titulo){
-  const p=$("panel");p.textContent="";
-  const x=boton("×",cerrar);x.className="x";x.setAttribute("aria-label","cerrar");
-  p.append(x,el("h3",titulo));p.classList.add("abierto");return p;
+  const p=$("panel");p.classList.remove("abierto");p.textContent="";void p.offsetWidth;
+  const cinta=el("div","","cinta"),x=boton("×",cerrar);x.setAttribute("aria-label","cerrar");
+  cinta.append(el("i","TheSlap.com"),x);
+  const menu=el("div","","menu");
+  menu.append(boton("home",inicio),boton("update",()=>editor()),boton("photos",album),boton("log out",()=>auth.signOut()));
+  p.append(cinta,menu,el("h3",titulo));p.classList.add("abierto");p.scrollTop=0;return p;
 }
 function editor(n){
   vista=null;
@@ -173,7 +191,7 @@ function inicio(){
     c.onchange=()=>{const metas=actual().metas.map((x,j)=>j===i?{...x,lista:c.checked}:x);grabar({...actual(),metas})};
     f.append(c,el("span",m.texto,m.lista?"hecha":""));p.append(f);
   });
-  p.append(boton("editar",()=>editor())," ",boton("log out",()=>auth.signOut()));
+  p.append(boton("editar",()=>editor()));
 }
 function album(){
   const p=abrir("mis meses");vista=album;
@@ -184,19 +202,27 @@ function album(){
   });
 }
 
+let entrando=false,espera;
+function cargando(){
+  limpiar();const web=$("pantalla");web.classList.add("web");
+  const cinta=el("div","","cinta");cinta.append(el("i","TheSlap.com"),el("i","loading"));
+  const c=el("div","cargando tu página…","carga");c.append(el("div","","barra"));
+  web.append(cinta,c);
+}
 const conSesion=fn=>()=>auth.currentUser?fn():login();
 $("foto").onclick=conSesion(()=>editor());
 $("home").onclick=conSesion(inicio);
 $("fotos").onclick=conSesion(album);
-$("pantalla").onclick=()=>{if(auth.currentUser)siguiente()};
+$("pantalla").onclick=()=>{if(auth.currentUser&&!$("pantalla").classList.contains("web"))siguiente()};
 $("pantalla").onkeydown=e=>{if(e.key==="Enter"&&auth.currentUser&&e.target===$("pantalla"))siguiente()};
 addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 
 auth.onAuthStateChanged(u=>{
   if(escucha){escucha();escucha=null}
-  meses={};k=-1;cerrar();$("foto").style.backgroundImage="";
+  clearTimeout(espera);meses={};k=-1;cerrar();$("foto").style.backgroundImage="";
   if(!u)return login();
-  estado("toca para ver tu estado");
+  if(entrando){entrando=false;cargando();espera=setTimeout(()=>estado("toca para ver tu estado"),1800)}
+  else estado("toca para ver tu estado");
   escucha=col.onSnapshot(s=>{
     meses={};s.forEach(x=>meses[x.id]=x.data());
     $("foto").style.backgroundImage=actual().foto?"url("+actual().foto+")":"";

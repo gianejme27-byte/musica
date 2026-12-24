@@ -54,7 +54,7 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
 @keyframes flota{50%{translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){.pad,.pad.sacude{animation:none}}
 .pantalla span{font:700 11px/1.45 Tahoma,Verdana,sans-serif;color:#000}
-.animo{font:400 10px/15px Tahoma,Verdana,sans-serif;color:#9b00e8}
+.animo{font:700 10px/15px Tahoma,Verdana,sans-serif;color:#9b00e8}
 .pad.gira{animation:flota 3s ease-in-out infinite,gira 1s cubic-bezier(.25,1,.5,1)}
 @keyframes gira{50%{scale:.6;rotate:180deg}100%{rotate:360deg}}
 .web .carga{margin:auto;width:70%;text-align:center}
@@ -117,6 +117,7 @@ function efectos(){
   const p=$("pad");p.classList.remove("gira");void p.offsetWidth;p.classList.add("gira");
 }
 function limpiar(){
+  clearTimeout(turno);
   $("pantalla").classList.remove("web");$("pantalla").textContent="";
   $("animo").getAnimations().forEach(x=>x.cancel());$("animo").textContent="";
 }
@@ -124,13 +125,30 @@ function abre(e,duracion,espera,pasos){
   e.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:duracion,delay:espera,easing:"steps("+pasos+")",fill:"backwards"});
 }
 function estado(texto){limpiar();$("pantalla").append(el("span",texto))}
-function siguiente(){
+let turno,datos=false,listo=false,iniciado=false,vacio=false;
+function arranca(){if(datos&&listo&&!iniciado){iniciado=true;siguiente(false)}}
+function azar(total){
+  let antes=k;
+  try{if(antes<0)antes=Number(localStorage.getItem("pearUltima")??-1)}catch(e){}
+  let n=Math.floor(Math.random()*total);
+  if(total>1&&n===antes)n=(n+1+Math.floor(Math.random()*(total-1)))%total;
+  try{localStorage.setItem("pearUltima",n)}catch(e){}
+  return n;
+}
+/* cambia sola cada 12 segundos; espera si hay una ventana abierta */
+function programa(){
+  clearTimeout(turno);
+  turno=setTimeout(()=>{if(vista||document.hidden||$("panel").classList.contains("abierto"))programa();else siguiente(false)},12000);
+}
+function siguiente(toque){
   const m=actual().metas;
-  if(!m.length)return estado("toca tu foto para agregar la primera meta");
-  k=(k+1)%m.length;sonido();efectos();limpiar();
+  vacio=!m.length;
+  if(vacio)return estado("toca tu foto para agregar la primera meta");
+  k=azar(m.length);if(toque){sonido();efectos()}limpiar();programa();
+  const espera0=toque?1000:0;
   const meta=m[k],nom=el("b","MIRANDA:"),txt=el("span",(meta.lista?"✓ ":"")+meta.texto);
   $("pantalla").append(nom,txt);$("animo").textContent=meta.animo;
-  abre(nom,500,1000,10);abre(txt,2000,1500,40);abre($("animo"),1200,3500,14);
+  abre(nom,500,espera0,10);abre(txt,2000,espera0+500,40);abre($("animo"),1200,espera0+2500,14);
 }
 function login(){
   limpiar();
@@ -213,20 +231,23 @@ const conSesion=fn=>()=>auth.currentUser?fn():login();
 $("foto").onclick=conSesion(()=>editor());
 $("home").onclick=conSesion(inicio);
 $("fotos").onclick=conSesion(album);
-$("pantalla").onclick=()=>{if(auth.currentUser&&!$("pantalla").classList.contains("web"))siguiente()};
-$("pantalla").onkeydown=e=>{if(e.key==="Enter"&&auth.currentUser&&e.target===$("pantalla"))siguiente()};
+$("pantalla").onclick=()=>{if(auth.currentUser&&!$("pantalla").classList.contains("web"))siguiente(true)};
+$("pantalla").onkeydown=e=>{if(e.key==="Enter"&&auth.currentUser&&e.target===$("pantalla"))siguiente(true)};
 addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 
 auth.onAuthStateChanged(u=>{
   if(escucha){escucha();escucha=null}
   clearTimeout(espera);meses={};k=-1;cerrar();$("foto").style.backgroundImage="";
   if(!u)return login();
-  if(entrando){entrando=false;cargando();espera=setTimeout(()=>estado("toca para ver tu estado"),1800)}
-  else estado("toca para ver tu estado");
+  datos=false;listo=false;iniciado=false;vacio=false;
+  if(entrando){entrando=false;cargando();espera=setTimeout(()=>{listo=true;arranca()},1800)}
+  else{limpiar();listo=true}
   escucha=col.onSnapshot(s=>{
     meses={};s.forEach(x=>meses[x.id]=x.data());
     $("foto").style.backgroundImage=actual().foto?"url("+actual().foto+")":"";
     if(vista)vista();
+    datos=true;
+    if(iniciado&&vacio&&actual().metas.length)siguiente(false);else arranca();
   },fallo);
 });
 </script>

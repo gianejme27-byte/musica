@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:transparent}
+body{padding:6px;color:#8a4968;font:13px "Lucida Grande","Lucida Sans Unicode","Helvetica Neue",Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+.tel{max-width:360px;margin:auto;overflow:hidden;border:1px solid #d9799f;border-radius:13px;background:#fdf7e4;
+  box-shadow:0 3px 5px #0004,inset 0 0 0 1px #fffc,inset 0 -3px 5px #8a49682e,0 8px 15px #0000001f}
+.estado{height:25px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#fff;text-shadow:0 -1px 1px #8a4968;
+  background:linear-gradient(#f8d3e2,#eeabc6 45%,#d9849f 50%,#eeabc6);border-bottom:1px solid #c45a89}
+.senal{display:flex;align-items:flex-end;gap:1px;width:19px}
+.senal i{width:3px;background:#fff;border-radius:2px 2px 0 0}
+.pila{width:19px;height:10px;padding:1px;border:1px solid #fff;border-radius:2px}
+.pila i{display:block;width:78%;height:100%;background:linear-gradient(#e0e9bd,#72924a)}
+.titulo{font-weight:bold;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px;padding:7px 9px;color:#fff;text-shadow:0 -1px 1px #8a4968;font-size:14px;
+  border-bottom:1px solid #c45a89;box-shadow:0 2px 5px #8a496840,inset 0 1px 0 #fff9;
+  background:linear-gradient(#ffffff8c,#ffffff20 43%,#0000 44%),linear-gradient(#f9dbe7,#ffb9d8 28%,#e79dba 49%,#c97795 51%,#e79dba 76%,#ffb9d8)}
+.brillo{border:1px solid #c45a89;color:#fff;cursor:pointer;background:linear-gradient(#ffd9ea,#ffb9d8 45%,#d4839f 53%,#e9a3bf);
+  box-shadow:inset 0 1px 0 #fff9,0 2px 2px #8a496840;text-shadow:0 -1px 1px #8a4968}
+.atras{justify-self:start;font-size:13px;padding:4px 10px 4px 7px;border-radius:14px;cursor:default}
+#estrella{justify-self:end;width:30px;height:28px;padding:0;border-radius:7px;font-size:18px;line-height:1}
+#estrella img{width:22px;height:22px;object-fit:contain;display:block;margin:auto}
+#chat{height:190px;overflow-y:auto;padding:11px 10px;scrollbar-width:none;box-shadow:inset 0 2px 4px #8a496826;
+  background:radial-gradient(ellipse at 50% 0,#fff,transparent 75%),repeating-linear-gradient(90deg,#fff6 0 1px,transparent 1px 4px),#fdf7e4}
+#chat::-webkit-scrollbar{display:none}
+.vacio{text-align:center;padding-top:65px;font-size:13px}
+.fecha{width:max-content;margin:0 auto 11px;padding:3px 11px;font-size:11px;border:1px solid #fff;border-radius:12px;background:linear-gradient(#fff,#eedaf5);box-shadow:0 1px 2px #8a496830}
+.msj{margin:0 0 9px}
+.burbuja{position:relative;width:fit-content;max-width:88%;min-width:76px;margin-left:11px;padding:10px 16px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;
+  border:1px solid #d98cae;border-radius:23px 27px 27px 23px;background:linear-gradient(#fff 0,#fffc 13%,#fff6 30%,#fff0 48%),linear-gradient(#ffeaf4,#ffdcee 55%,#ffb9d8);
+  box-shadow:0 2px 4px #5c2f4445,inset 0 0 0 1px #fffd,inset 0 2px 0 #fff,inset 0 -3px 5px #8a49683b;text-shadow:0 1px #fff}
+.burbuja::before{content:"";position:absolute;left:8px;right:8px;top:2px;height:13px;border-radius:25px;background:linear-gradient(#fff,#fff8,#fff0);pointer-events:none}
+.burbuja::after{content:"";position:absolute;left:-9px;bottom:-1px;width:22px;height:18px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 18'%3E%3Cpath d='M8.2 1.5C8.2 8.2 5.3 13.2.8 16.6 6.8 17.2 11.8 16.3 15.6 15.2 13.5 12.5 11.5 8 10.5 3.5Z' fill='%23ffc4df' stroke='%23d98cae' stroke-width='.8'/%3E%3C/svg%3E")}
+.hora{display:block;margin:5px 0 0 12px;padding:0;border:0;background:none;font-size:10px;cursor:pointer}
+#panel{padding:11px 12px;border-top:1px solid #eeb4cf;background:linear-gradient(#fff,#ffdcee)}
+input,textarea{display:block;width:100%;margin:0 0 7px;padding:8px 10px;border:1px solid #eeb4cf;border-radius:7px;background:#fff;box-shadow:inset 0 1px 3px #8a496826;outline:none}
+input:focus,textarea:focus{border-color:#c97795}
+textarea{resize:none}
+.fila{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.fila .brillo{padding:6px 16px;border-radius:14px}
+#salir{border:0;background:none;text-decoration:underline;cursor:pointer;padding:0}
+#aviso{margin-top:4px;font-size:11px;color:#b83f70}
+</style>
+</head>
+<body>
+<div class="tel">
+  <div class="estado">
+    <span class="senal"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i></span>
+    <span>11:11</span>
+    <span class="pila"><i></i></span>
+  </div>
+  <div class="titulo">
+    <span class="brillo atras">&#8249;&nbsp; Miri</span>
+    <span>Messages</span>
+    <button class="brillo" id="estrella" aria-label="escribir">&#9733;</button>
+  </div>
+  <div id="chat" aria-live="polite"><div class="vacio">loading messages...</div></div>
+  <div id="panel" hidden>
+    <form id="login">
+      <input id="correo" type="email" placeholder="correo" autocomplete="username" required>
+      <input id="clave" type="password" placeholder="contraseña" autocomplete="current-password" required>
+      <div class="fila"><span></span><button class="brillo">entrar</button></div>
+    </form>
+    <form id="escribir" hidden>
+      <textarea id="texto" rows="2" maxlength="1000" placeholder="un pensamiento..."></textarea>
+      <div class="fila"><button type="button" id="salir">salir</button><button class="brillo" id="enviar">enviar</button></div>
+    </form>
+    <div id="aviso" role="status"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",
+  authDomain: "mi-bitacora-cd290.firebaseapp.com",
+  projectId: "mi-bitacora-cd290",
+  appId: "1:968079052808:web:6a7bd98e9345506d3041bd"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); e.className = clase; e.textContent = texto; return e; };
+const vacio = (t) => $('chat').replaceChildren(crear('div', 'vacio', t));
+let baja = null;
+
+/* si subes estrella.png, reemplaza a la estrella dibujada */
+const imagen = new Image();
+imagen.onload = () => { imagen.alt = ''; $('estrella').replaceChildren(imagen); };
+imagen.src = 'estrella.png';
+
+function pintar(docs) {
+  if (!docs.length) return vacio('no updates yet.');
+  $('chat').replaceChildren();
+  let ultimo = '';
+  docs.forEach((d) => {
+    const m = d.data(), f = new Date(m.local);
+    const hoy = new Date(), ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+    const dia = f.toDateString() === hoy.toDateString() ? 'TODAY'
+      : f.toDateString() === ayer.toDateString() ? 'YESTERDAY'
+      : f.toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+    if (dia !== ultimo) { $('chat').appendChild(crear('div', 'fecha', dia)); ultimo = dia; }
+    const fila = crear('div', 'msj', '');
+    const etiqueta = f.toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' });
+    const hora = crear('button', 'hora', etiqueta);
+    let seguro = false;
+    /* tocar la hora dos veces borra el mensaje */
+    hora.onclick = () => {
+      if (seguro) return deleteDoc(doc(db, 'mensajes', d.id));
+      seguro = true; hora.textContent = '¿borrar? toca otra vez';
+      setTimeout(() => { seguro = false; hora.textContent = etiqueta; }, 3000);
+    };
+    fila.append(crear('div', 'burbuja', m.texto), hora);
+    $('chat').appendChild(fila);
+  });
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+
+onAuthStateChanged(auth, (u) => {
+  if (baja) baja();
+  baja = null;
+  $('login').hidden = !!u;
+  $('escribir').hidden = !u;
+  $('aviso').textContent = '';
+  if (!u) return vacio('toca la estrellita ♡');
+  baja = onSnapshot(query(collection(db, 'mensajes'), orderBy('local')),
+    (s) => pintar(s.docs),
+    () => vacio('no se pudo leer: revisa las reglas'));
+});
+
+$('estrella').onclick = () => { $('panel').hidden = !$('panel').hidden; };
+$('login').onsubmit = (e) => {
+  e.preventDefault();
+  $('aviso').textContent = '';
+  signInWithEmailAndPassword(auth, $('correo').value.trim(), $('clave').value)
+    .then(() => { $('clave').value = ''; })
+    .catch(() => { $('aviso').textContent = 'correo o contraseña incorrectos'; });
+};
+$('escribir').onsubmit = async (e) => {
+  e.preventDefault();
+  const texto = $('texto').value.trim();
+  if (!texto) return;
+  $('enviar').disabled = true;
+  try {
+    const envio = addDoc(collection(db, 'mensajes'), { texto, local: Date.now() });
+    $('texto').value = ''; $('aviso').textContent = '';
+    await envio;
+  } catch (err) {
+    $('texto').value = texto; $('aviso').textContent = 'no se pudo enviar ♡';
+  }
+  $('enviar').disabled = false;
+};
+$('texto').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('escribir').requestSubmit(); } };
+$('salir').onclick = () => signOut(auth);
+</script>
+</body>
+</html>

@@ -274,5 +274,74 @@ auth.onAuthStateChanged(u=>{
   },fallo);
 });
 </script>
+  <!-- MEJORAS DE LA TELE: pegar justo antes de </body> -->
+<style>
+.persiana{position:absolute;left:14.5%;top:8%;width:73%;height:72%;overflow:hidden;z-index:1;pointer-events:none}
+.persiana i{position:absolute;left:0;width:100%;height:50.5%;background:#060707;transition:translate .45s cubic-bezier(.6,0,.3,1)}
+.persiana i:first-child{top:0;translate:0 -101%;border-bottom:1px solid #bfe9e1}
+.persiana i:last-child{bottom:0;translate:0 101%;border-top:1px solid #bfe9e1}
+.persiana.cerrada{pointer-events:auto}
+.persiana.cerrada i{translate:0 0}
+.menu{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.menu div{display:flex;gap:12px;width:100%;justify-content:center}
+.menu button{width:42%;padding:12px 4px;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#3f7f74;text-shadow:0 1px 0 #fff;border:2px solid #fff;
+background:linear-gradient(#fff,#f4fffb 46%,#b9e6da 52%,#e8faf2);box-shadow:0 4px 8px #3f7f7455,inset 0 0 0 1px #9fd6c8,inset 0 -4px 6px #fff9}
+.menu>button{width:66%}
+.menu button:hover,.menu button.sel,.menu button:focus-visible{box-shadow:0 0 12px 4px #fff,0 0 0 1px #7fc9b8;translate:0 -2px}
+.grid button,.ver>.poster{position:relative}
+.fav{position:absolute;top:2px;right:4px;font-size:20px;line-height:1;color:#f28bb0;text-shadow:0 0 2px #fff,0 0 5px #fff;pointer-events:none}
+</style>
+<script>
+menu=function(){
+  const m=el("div","","menu"),fila=el("div");
+  [["series","serie","viendo"],["películas","peli","terminada"]].forEach(([n,t,e])=>{
+    fila.append(boton(n,()=>{blip(1300);tipo=t;estado=e;canal(t)}));
+  });
+  m.append(fila,boton("¿qué veo hoy?",queVeo));
+  pon(m);
+};
+
+function queVeo(){
+  blip(1300);
+  const opciones=lista.filter(x=>x.estado==="por ver"||x.estado==="pendiente");
+  vista="sorteo";
+  const m=el("div","","centro");
+  if(!opciones.length){
+    m.append(el("h2","no hay nada en espera"),el("div","agrega algo en por ver o pendiente"));
+    return pon(m);
+  }
+  const x=opciones[Math.floor(Math.random()*opciones.length)],c=el("div","","carga");
+  c.append(el("i"));m.append(c,el("div","eligiendo..."));pon(m);
+  setTimeout(()=>{
+    if(vista!=="sorteo")return;
+    tipo=x.tipo;estado=x.estado;actual=x.id;estatica();ir("ver");
+  },700);
+}
+
+const posterBase=poster;
+poster=function(x){
+  const f=document.createDocumentFragment();
+  f.append(posterBase(x));
+  if(x.estrellas===5){const s=el("span","♥\uFE0E","fav");s.title="favorita";f.append(s)}
+  return f;
+};
+
+const atrasBase=$("atras").onclick;
+$("atras").onclick=()=>{
+  if(vista==="sorteo"){blip(600);return ir("menu")}
+  atrasBase();
+};
+
+const persiana=el("div","","persiana");
+persiana.append(el("i"),el("i"));
+document.querySelector(".tele").append(persiana);
+$("power").onclick=()=>{
+  blip(600);
+  const apagar=!persiana.classList.contains("cerrada");
+  if(!apagar)ir("inicio");
+  persiana.classList.toggle("cerrada",apagar);
+  $("pantalla").inert=apagar;
+};
+</script>
 </body>
 </html>

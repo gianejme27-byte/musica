@@ -79,14 +79,14 @@ button:focus-visible{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 3px #b4556
    foto:  imagen o gif que sale dentro de la tarjeta
    Si la imagen no existe todavía, no pasa nada.          */
 const COSAS = [
- {id:"polaroid",nombre:"yo",    titulo:"Sobre mí",        foto:"caja/foto-yo.jpg",     texto:"Nombre: ...\nCumple: ...\nSoy de: ...\nEstudio: ..."},
- {id:"boleto",  nombre:"música",titulo:"Mi música",       foto:"caja/foto-musica.jpg", texto:"Artista: ...\nCanción: ...\nÁlbum: ..."},
- {id:"dvd",     nombre:"pelis", titulo:"Pelis y series",  foto:"caja/foto-pelis.jpg",  texto:"Peli favorita: ...\nSerie favorita: ..."},
- {id:"carta",   nombre:"léeme", titulo:"Una cartita",     foto:"caja/foto-carta.jpg",  texto:"Holi, gracias por abrir mi cajita..."},
- {id:"llavero", nombre:"sí/no", titulo:"Me gusta / No me gusta", foto:"caja/foto-llavero.jpg", texto:"Me gusta: ...\n\nNo me gusta: ..."},
- {id:"libro",   nombre:"libros",titulo:"Libros favoritos",foto:"caja/foto-libros.jpg", texto:"1. ...\n2. ...\n3. ..."},
- {id:"comida",  nombre:"yum",   titulo:"Comida favorita", foto:"caja/foto-comida.jpg", texto:"..."},
- {id:"cuarzos", nombre:"signo", titulo:"Mi signo",        foto:"caja/foto-signo.jpg",  texto:"Sol: ...\nLuna: ...\nAscendente: ..."}
+ {id:"polaroid",nombre:"yo",    titulo:"Sobre mí",        foto:"foto-yo.jpg",     texto:"Nombre: ...\nCumple: ...\nSoy de: ...\nEstudio: ..."},
+ {id:"boleto",  nombre:"música",titulo:"Mi música",       foto:"foto-musica.jpg", texto:"Artista: ...\nCanción: ...\nÁlbum: ..."},
+ {id:"dvd",     nombre:"pelis", titulo:"Pelis y series",  foto:"foto-pelis.jpg",  texto:"Peli favorita: ...\nSerie favorita: ..."},
+ {id:"carta",   nombre:"léeme", titulo:"Una cartita",     foto:"foto-carta.jpg",  texto:"Holi, gracias por abrir mi cajita..."},
+ {id:"llavero", nombre:"sí/no", titulo:"Me gusta / No me gusta", foto:"foto-llavero.jpg", texto:"Me gusta: ...\n\nNo me gusta: ..."},
+ {id:"libro",   nombre:"libros",titulo:"Libros favoritos",foto:"foto-libros.jpg", texto:"1. ...\n2. ...\n3. ..."},
+ {id:"comida",  nombre:"yum",   titulo:"Comida favorita", foto:"foto-comida.jpg", texto:"..."},
+ {id:"cuarzos", nombre:"signo", titulo:"Mi signo",        foto:"foto-signo.jpg",  texto:"Sol: ...\nLuna: ...\nAscendente: ..."}
 ];
 /* posición de cada objeto: x, y, ancho, alto, giro */
 const LUGAR = {
@@ -98,7 +98,7 @@ const LUGAR = {
 
 const $ = id => document.getElementById(id);
 
-/* si subes tu propio dibujo (caja/NOMBRE.png) reemplaza al de ejemplo */
+/* si subes tu propio dibujo (NOMBRE.png) reemplaza al de ejemplo */
 function probar(src, listo){ const i = new Image(); i.onload = () => listo(i); i.src = src; }
 
 COSAS.forEach(c => {
@@ -107,14 +107,14 @@ COSAS.forEach(c => {
   b.className = "cosa"; b.setAttribute("aria-label", c.titulo);
   b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--g:${g}deg`;
   b.innerHTML = `<div class="dib d-${c.id}"><span>${c.nombre}</span></div>`;
-  probar(`caja/${c.id}.png`, img => { img.alt = ""; b.replaceChildren(img); });
+  probar(`${c.id}.png`, img => { img.alt = ""; b.replaceChildren(img); });
   b.onclick = () => ver(c);
   $("cosas").appendChild(b);
 });
 
-probar("caja/tapa.png",   () => { $("fuera").style.backgroundImage = "url(caja/tapa.png)"; $("fuera").innerHTML = ""; });
-probar("caja/dentro.png", () => { $("dentro").style.backgroundImage = "url(caja/dentro.png)"; $("dentro").textContent = ""; });
-probar("caja/fondo.png",  () => { $("fondo").style.backgroundImage = "url(caja/fondo.png)"; });
+probar("tapa.png",   () => { $("fuera").style.backgroundImage = "url(tapa.png)"; $("fuera").innerHTML = ""; });
+probar("dentro.png", () => { $("dentro").style.backgroundImage = "url(dentro.png)"; $("dentro").textContent = ""; });
+probar("fondo.png",  () => { $("fondo").style.backgroundImage = "url(fondo.png)"; });
 
 function ver(c){
   clic(700);

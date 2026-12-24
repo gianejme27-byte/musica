@@ -76,6 +76,11 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
 .panel .fila{border-bottom:1px solid #e3eef3;padding-bottom:2px}
 .zona{transition:box-shadow .5s}
 .zona:hover,.zona:focus-visible{box-shadow:0 0 8px 3px #ffb9d8}
+.mail{left:6.8%;top:40%;width:6.5%;height:11%}
+.pera{left:89%;top:48.5%;width:9.6%;height:15.5%;border-radius:50%}
+.panel textarea{display:block;width:calc(100% - 16px);height:60px;resize:none;font:inherit;color:#333;border:1px solid #9bb8c9;border-radius:2px;margin-bottom:3px}
+.panel input[type=date]{font:inherit;border:1px solid #9bb8c9;border-radius:2px;margin-left:8px}
+.panel p{white-space:pre-wrap;overflow-wrap:anywhere;color:#000}
 </style>
 </head>
 <body>
@@ -86,6 +91,8 @@ input[type=text],input[type=email],input[type=password]{width:100%;border:1px so
   <div class="animo" id="animo"></div>
   <button class="zona home" id="home" aria-label="metas del mes"></button>
   <button class="zona fotos" id="fotos" aria-label="archivo"></button>
+  <button class="zona mail" id="mail" aria-label="cartas al futuro"></button>
+  <button class="zona pera" id="pera" aria-label="cerrar y volver al inicio"></button>
   <div class="panel" id="panel"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -97,7 +104,7 @@ const auth=firebase.auth(),col=firebase.firestore().collection("pearpad");
 const $=id=>document.getElementById(id);
 const hoy=new Date(),MES=hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0");
 const nombreMes=id=>new Date(id+"-15").toLocaleDateString("es-PE",{month:"long",year:"numeric"});
-let meses={},k=-1,sono=false,escucha=null,vista=null;
+let cartas=[],meses={},k=-1,sono=false,escucha=null,vista=null;
 const actual=()=>meses[MES]||{metas:[],foto:""};
 function el(tag,texto,clase){const e=document.createElement(tag);if(texto)e.textContent=texto;if(clase)e.className=clase;return e}
 function boton(texto,fn){const b=el("button",texto);b.type="button";b.onclick=fn;return b}
@@ -168,7 +175,7 @@ function abrir(titulo){
   const cinta=el("div","","cinta"),x=boton("×",cerrar);x.setAttribute("aria-label","cerrar");
   cinta.append(el("i","TheSlap.com"),x);
   const menu=el("div","","menu");
-  menu.append(boton("home",inicio),boton("update",()=>editor()),boton("photos",album),boton("log out",()=>auth.signOut()));
+  menu.append(boton("home",inicio),boton("update",()=>editor()),boton("photos",album),boton("mail",correo),boton("log out",()=>auth.signOut()));
   p.append(cinta,menu,el("h3",titulo));p.classList.add("abierto");p.scrollTop=0;return p;
 }
 function editor(n){
@@ -227,23 +234,54 @@ function cargando(){
   const c=el("div","cargando tu página…","carga");c.append(el("div","","barra"));
   web.append(cinta,c);
 }
+const fecha=t=>t.split("-").reverse().join("/");
+const dia=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const guardaCartas=lista=>col.doc("cartas").set({lista}).catch(fallo);
+function correo(){
+  vista=null;
+  const p=abrir("cartas a mi yo del futuro"),ahora=new Date();
+  const texto=el("textarea");texto.placeholder="querida Miranda del futuro…";texto.setAttribute("aria-label","tu carta");
+  const cuando=el("input");cuando.type="date";cuando.setAttribute("aria-label","fecha para abrirla");
+  cuando.min=dia(new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()+1));
+  cuando.value=dia(new Date(ahora.getFullYear()+1,ahora.getMonth(),ahora.getDate()));
+  p.append(texto,el("div","se podrá abrir el:"),cuando,boton("enviar",()=>{
+    if(!texto.value.trim()||cuando.value<cuando.min)return texto.focus();
+    guardaCartas([...cartas,{texto:texto.value.trim(),abre:cuando.value,escrita:dia(new Date())}]);correo();
+  }));
+  cartas.forEach((c,i)=>{
+    const f=el("div","","fila"),lista=c.abre<=dia(new Date());
+    f.append(el("span",(lista?"✉ del ":"🔒 se abre el ")+fecha(lista?c.escrita:c.abre)));
+    if(lista)f.append(boton("abrir",()=>{const q=abrir("carta del "+fecha(c.escrita));q.append(el("p",c.texto),boton("volver",correo))}));
+    f.append(boton("quitar",e=>{
+      const b=e.target;if(b.textContent==="quitar")return b.textContent="¿segura?";
+      guardaCartas(cartas.filter((_,j)=>j!==i));correo();
+    }));
+    p.append(f);
+  });
+}
 const conSesion=fn=>()=>auth.currentUser?fn():login();
 $("foto").onclick=conSesion(()=>editor());
 $("home").onclick=conSesion(inicio);
 $("fotos").onclick=conSesion(album);
+$("mail").onclick=conSesion(correo);
+$("pera").onclick=()=>{
+  if($("panel").classList.contains("abierto"))cerrar();
+  else if(auth.currentUser&&!$("pantalla").classList.contains("web"))siguiente(true);
+};
 $("pantalla").onclick=()=>{if(auth.currentUser&&!$("pantalla").classList.contains("web"))siguiente(true)};
 $("pantalla").onkeydown=e=>{if(e.key==="Enter"&&auth.currentUser&&e.target===$("pantalla"))siguiente(true)};
 addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 
 auth.onAuthStateChanged(u=>{
   if(escucha){escucha();escucha=null}
-  clearTimeout(espera);meses={};k=-1;cerrar();$("foto").style.backgroundImage="";
+  clearTimeout(espera);cartas=[];meses={};k=-1;cerrar();$("foto").style.backgroundImage="";
   if(!u)return login();
   datos=false;listo=false;iniciado=false;vacio=false;
   if(entrando){entrando=false;cargando();espera=setTimeout(()=>{listo=true;arranca()},1800)}
   else{limpiar();listo=true}
   escucha=col.onSnapshot(s=>{
-    meses={};s.forEach(x=>meses[x.id]=x.data());
+    meses={};cartas=[];
+    s.forEach(x=>{if(x.id==="cartas")cartas=x.data().lista||[];else meses[x.id]=x.data()});
     $("foto").style.backgroundImage=actual().foto?"url("+actual().foto+")":"";
     if(vista)vista();
     datos=true;

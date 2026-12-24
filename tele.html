@@ -11,11 +11,17 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:transparent}
 body{font:500 10px Orbitron,Verdana,sans-serif;color:#6b4a40}
-.tele{position:relative;max-width:400px;margin:0 auto;aspect-ratio:1300/1000}
+.tele{position:relative;width:400px;margin:0 auto;aspect-ratio:1300/1000}
 .marco{position:absolute;inset:0;width:100%;z-index:2;pointer-events:none}
 .pantalla{position:absolute;left:14.5%;top:8%;width:73%;height:72%;overflow:hidden;display:flex;flex-direction:column;transition:scale .35s,filter .35s;
 background:radial-gradient(circle at 10% 18%,#0000 22px,#fffc 24px,#fff3 30px,#0000 32px),radial-gradient(circle at 93% 80%,#0000 38px,#fffc 40px,#fff3 52px,#0000 54px),radial-gradient(ellipse at 50% -30%,#fff 40%,#0000 70%),linear-gradient(165deg,#bfe9e1,#e6f7ef 50%,#fbf6e6)}
-.pantalla.off{scale:1 .006;filter:brightness(4)}
+.pantalla{z-index:0}
+.pantalla::before{content:"";position:absolute;inset:-20px;z-index:-1;pointer-events:none;animation:burbujas 7s ease-in-out infinite alternate;
+background:radial-gradient(circle at 24% 70%,#0000 13px,#fffd 15px,#fff3 19px,#0000 21px),radial-gradient(circle at 70% 24%,#0000 17px,#fffd 19px,#fff3 26px,#0000 28px),radial-gradient(circle at 86% 62%,#fff9 0 5px,#0000 7px)}
+@keyframes burbujas{to{translate:10px -16px}}
+.pantalla.off{background:#060707}
+.pantalla.off>*{visibility:hidden}
+.pantalla.off::before{display:none}
 .cont{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 4px;overflow-wrap:anywhere;animation:entra .4s}
 @keyframes entra{from{opacity:0}}
 h2{font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:12px;background:linear-gradient(#fff,#fff9 48%,#bfe9e1aa 52%,#e8faf299);margin:0 0 6px;color:#3f7f74;text-shadow:0 1px 0 #fff;border-bottom:1px solid #fff}
@@ -45,8 +51,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1}
 .power{position:absolute;left:47%;top:85.5%;width:8%;height:8%;z-index:3;background:none;border:0;box-shadow:none;border-radius:50%}
 .pantalla::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#3f7f7412 2px 3px),linear-gradient(115deg,#fff6 0 22%,#0000 22%)}
 .carga{width:62%;height:11px;padding:2px;border:1px solid #fff;border-radius:9px;background:#fff8;box-shadow:inset 0 1px 3px #3f7f7466}
-.carga i{display:block;height:100%;border-radius:6px;background:linear-gradient(#d8f7ef,#7fc9b8 52%,#a4ded0);animation:llena 1.3s steps(14) forwards}
+.carga i{display:block;height:100%;border-radius:6px;background:linear-gradient(#d8f7ef,#7fc9b8 52%,#a4ded0);animation:llena .6s steps(10) forwards}
 @keyframes llena{from{width:0}to{width:100%}}
+.centro{gap:2px}
+.logo{width:auto;max-width:80%;height:68%}
+.dvd{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;padding:0 0 12px 6px}
+.dvd .op{background:none;border:0;box-shadow:none;padding:2px 4px;font-weight:700;font-size:17px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 0 #fff,0 0 8px #fff}
+.dvd .op:hover,.dvd .op.sel,.dvd .op:focus-visible{box-shadow:none;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 3px #7fc9b8;translate:4px 0}
+.canal{display:block;width:100%;height:100%;padding:0;border-radius:8px;overflow:hidden}
+.canal img{width:100%;height:100%;object-fit:cover;display:block}
+.ver{height:100%}
+.ver>div:last-child{display:flex;flex-direction:column;min-height:0}
+.ver h2{margin-bottom:2px}
+.ver p{margin:2px 0}
+.ver .res{flex:1;min-height:40px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#7fc9b8 #fff8;white-space:pre-wrap;background:#fffa;border:1px solid #fff;border-radius:8px;padding:4px 7px;margin-bottom:4px;line-height:1.5}
+.ver .fila{margin:0}
+.stars{flex:none}
+.stars button{font-size:23px;line-height:1.1;color:transparent;background:linear-gradient(#fff6c8 20%,#f5c95a 50%,#d99a2b 55%,#ffe08a);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 1px #8a5a2088);border-radius:0}
+.stars button.no{background-image:linear-gradient(#d8efe9,#9fcfc3 55%,#c4e5dd)}
+.stars button:hover,.stars button:focus-visible{box-shadow:none;scale:1.2}
 </style>
 </head>
 <body>
@@ -66,6 +89,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const ajustar=()=>document.querySelector(".tele").style.zoom=Math.min(.85,innerWidth/400);
+addEventListener("resize",ajustar);ajustar();
 firebase.initializeApp({apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",authDomain:"mi-bitacora-cd290.firebaseapp.com",projectId:"mi-bitacora-cd290",appId:"1:968079052808:web:6a7bd98e9345506d3041bd"});
 const auth=firebase.auth(),col=firebase.firestore().collection("tele");
 const $=id=>document.getElementById(id);
@@ -84,11 +109,11 @@ function blip(f=900){
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08);
 }
 function estatica(){
-  const c=$("ruido"),x=c.getContext("2d"),img=x.createImageData(96,72),fin=Date.now()+350;
+  const c=$("ruido"),x=c.getContext("2d"),img=x.createImageData(96,72),fin=Date.now()+300;
   c.style.display="block";
   if(ac&&ac.state==="running"){
     const b=ac.createBuffer(1,ac.sampleRate*.35,ac.sampleRate),d=b.getChannelData(0);
-    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.04;
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.01;
     const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();
   }
   (function paso(){
@@ -120,14 +145,24 @@ function cargar(){
   vista="carga";$("barra").hidden=true;
   const m=el("div","","centro"),c=el("div","","carga");
   c.append(el("i"));m.append(logo(),c,el("div","cargando disco..."));pon(m);
-  setTimeout(()=>{if(vista==="carga"){estatica();ir("menu")}},1400);
+  setTimeout(()=>{if(vista==="carga"){estatica();ir("menu")}},700);
 }
 function menu(){
-  const m=el("div","","centro");
-  [["series","serie","viendo"],["películas","peli","terminada"]].forEach(([n,t,e])=>{
-    const b=boton(n,()=>{blip(1300);tipo=t;estado=e;ir("lista")});b.className="op";m.append(b);
+  const m=el("div","","dvd");
+  [["series","serie","viendo","serie"],["películas","peli","terminada","peli"]].forEach(([n,t,e,g])=>{
+    const b=boton("▶ "+n,()=>{blip(1300);tipo=t;estado=e;canal(g)});b.className="op";m.append(b);
   });
   pon(m);
+}
+/* serie1.gif..serie3.gif y peli1.gif..peli3.gif: sale uno al azar; si no hay, entra directo */
+function canal(nombre){
+  vista="gif";estatica();
+  const faltan=[1,2,3].sort(()=>Math.random()-.5);
+  const img=el("img"),b=boton("",()=>{blip(1300);estatica();ir("lista")});
+  b.className="canal";b.setAttribute("aria-label","entrar");b.append(img);
+  const probar=()=>{if(vista!=="gif")return;if(!faltan.length)return ir("lista");img.src=nombre+faltan.pop()+".gif"};
+  img.alt="";img.onerror=probar;
+  pon(b);probar();
 }
 function poster(x){
   if(!x.poster)return el("span",x.titulo);
@@ -143,7 +178,7 @@ function verLista(){
 }
 function estrellas(valor,alTocar){
   const d=el("div","","stars");
-  for(let i=1;i<=5;i++){const b=boton(i<=valor?"★":"☆",()=>alTocar(i===valor?0:i));b.setAttribute("aria-label",i+" estrellas");d.append(b)}
+  for(let i=1;i<=5;i++){const b=boton("★",()=>alTocar(i===valor?0:i));b.setAttribute("aria-label",i+" estrellas");if(i>valor)b.className="no";d.append(b)}
   return d;
 }
 const guardar=x=>{const{id,...d}=x;col.doc(id).set(d).catch(fallo)};
@@ -152,9 +187,10 @@ function verTitulo(){
   if(!x)return ir("lista");
   const caja=el("div","","ver"),p=el("div","","poster"),info=el("div");
   p.append(poster(x));
-  info.append(el("h2",x.titulo),el("p",x.estado));
-  if(x.tipo==="serie"&&x.episodio)info.append(el("p","voy en: "+x.episodio));
-  info.append(estrellas(x.estrellas,n=>{blip();guardar({...x,estrellas:n})}),el("p",x.resena||"todavía sin reseña"),boton(x.resena?"editar reseña":"escribir reseña",()=>resena(x)),boton("editar",()=>formulario(x)));
+  const f=el("div","","fila");
+  f.append(boton(x.resena?"editar reseña":"escribir reseña",()=>resena(x)),boton("editar",()=>formulario(x)));
+  info.append(el("h2",x.titulo),el("p",x.estado+(x.tipo==="serie"&&x.episodio?" · voy en: "+x.episodio:"")),
+    estrellas(x.estrellas,n=>{blip();guardar({...x,estrellas:n})}),el("div",x.resena||"todavía sin reseña","res"),f);
   caja.append(p,info);pon(caja);
 }
 function resena(x){

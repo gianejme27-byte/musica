@@ -15,8 +15,10 @@
   .cuenta { font-size:22px; line-height:1.25; max-width:230px; }
   small { font-size:17px; }
   button, input { font:inherit; color:inherit; }
-  .editar { position:absolute; top:2px; right:2px; z-index:5; width:30px; height:30px; border:1px solid #D9B8BD; border-radius:50%; background:#FFFCF6; cursor:pointer; }
-  form { position:absolute; inset:0; z-index:4; background:#FFFCF6; border:1px solid #D9B8BD; border-radius:10px; display:flex; flex-direction:column; gap:8px; padding:40px 10px 10px; font-size:17px; overflow-y:auto; scrollbar-width:none; }
+  .editar { opacity:0; pointer-events:none; transition:opacity .25s; position:absolute; bottom:4px; right:4px; z-index:5; width:30px; height:30px; border:1px solid #D9B8BD; border-radius:50%; background:#F9F2ED; cursor:pointer; }
+  body.ver .editar, .editar:focus-visible { opacity:1; pointer-events:auto; }
+  @media (hover:hover) { body:hover .editar { opacity:1; pointer-events:auto; } }
+  form { position:absolute; inset:0; z-index:4; background:#F9F2ED; border:1px solid #D9B8BD; border-radius:10px; display:flex; flex-direction:column; gap:8px; padding:10px 10px 42px; font-size:17px; overflow-y:auto; scrollbar-width:none; }
   input { width:100%; border:1px solid #D9B8BD; border-radius:6px; padding:4px 6px; background:#fff; }
   form button { border:0; background:#74404C; color:#FFF8F2; border-radius:6px; padding:6px; cursor:pointer; }
   .halo { animation:respira 3.6s ease-in-out infinite; }
@@ -89,7 +91,7 @@ const sumaMeses = (f, m) => {
 
 let datos = null, baja = null;
 function pintar() {
-  let queda = 1, pie = 'toca el lapicito';
+  let queda = 1, pie = 'toca y usa el lapicito';
   cuenta.replaceChildren();
   if (datos?.examen) {
     const h = hoy(), examen = dia(datos.examen), falta = dias(h, examen);
@@ -121,7 +123,14 @@ onAuthStateChanged(auth, u => {
     () => $('small').textContent = 'faltan las reglas');
 });
 
+/* al tocar el widget aparece o se esconde el lapicito */
+document.addEventListener('click', e => {
+  if (e.target.closest('.editar, form')) return;
+  document.body.classList.toggle('ver');
+});
+
 $('.editar').onclick = () => {
+  document.body.classList.add('ver');
   form.hidden = !form.hidden;
   $('#examen').value = datos?.examen || '';
   $('#aviso').textContent = '';

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mis esmaltes</title>
+<link href="https://fonts.googleapis.com/css2?family=Love+Ya+Like+A+Sister&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:normal;--fondo:#f8f5e9;--tinta:#6b3f50;--rosa:#d9a3b5;--papel:#fffcf4}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:var(--fondo);color:var(--tinta);font:14px "Special Elite",serif}
+main{max-width:380px;margin:auto;background:var(--papel);border:1px solid var(--rosa);padding:12px}
+h1{font:24px "Love Ya Like A Sister",cursive;margin:0;border-bottom:1px dotted var(--rosa)}
+.anillas{display:block;width:100%;margin-bottom:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px}
+.nav button,#son{background:linear-gradient(#fff,#f3dde4);border:1px solid var(--rosa);border-radius:4px;padding:2px 9px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dia{aspect-ratio:1;border:1px solid #eadfd6;background:#fff;border-radius:3px;padding:0}
+.dia.hoy{border:2px solid var(--tinta)}
+.dia.pintado{background:linear-gradient(115deg,transparent 22%,#ffffff80 30%,transparent 40%),var(--c);border-radius:45% 45% 40% 40%}
+.repisa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;margin-top:14px}
+.frasco{background:none;border:0;border-bottom:4px solid #ead5cc;padding:2px 0 4px;font-size:11px}
+.tapa{display:block;width:12px;height:22px;margin:auto;background:#5d4650;border-radius:3px 3px 0 0}
+.vidrio{display:block;width:30px;height:28px;margin:0 auto 4px;border-radius:7px;border:2px solid #fff;box-shadow:0 0 0 1px var(--rosa);background:linear-gradient(90deg,#ffffff90 15%,transparent 35%),var(--c)}
+.frasco[aria-pressed=true]{background:#f7e6ea}
+.frasco[aria-pressed=true] .tapa{transform:translateY(-4px)}
+img.tapa{height:24px;width:auto;background:none}
+p{margin:10px 0 6px;text-align:center}
+html,body{background:transparent}
+main{background:#fef6e2;border-color:#f0ccd6;border-radius:18px;border-right-width:3px}
+h1{font:24px "Special Elite",serif;text-align:center;color:#6b3f50;border:0}
+h1::before,h1::after{content:"✦";font-size:14px;margin:0 8px;vertical-align:middle}
+.nav button,#son{border-radius:20px;box-shadow:0 2px 0 #e3b7c4}
+.dia{border-color:#f3dbe1;border-radius:8px;background-color:#fffdf7}
+.repisa{background:#fffaf0;border:1px solid #f0ccd6;border-radius:14px;padding:8px}
+.frasco{border-bottom-color:#f4d5de}
+.frasco[aria-pressed=true]{border-radius:10px;box-shadow:0 0 8px #f2b6c9}
+#son{display:block;margin:auto;font-size:12px}
+form{display:grid;gap:6px;margin-bottom:8px}
+input{font:inherit;color:inherit;padding:5px 9px;border:1px solid #f0ccd6;border-radius:10px;background:#fffdf7;min-width:0}
+[hidden]{display:none!important}
+#llave,#salir{display:block;margin:6px auto 0;background:none;border:0;font-size:12px;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<img class="anillas" src="anillado.png" alt="" onerror="this.remove()">
+<h1>mis esmaltes</h1>
+<div class="nav"><button id="ant" aria-label="mes anterior">«</button><b id="mes"></b><button id="sig" aria-label="mes siguiente">»</button></div>
+<div class="cal" id="cal"></div>
+<div class="repisa" id="repisa"></div>
+<p id="resumen" aria-live="polite"></p>
+<button id="son">sonido: sí</button>
+<button id="llave">entrar ♡</button>
+<button id="salir" hidden>salir</button>
+<form id="login" hidden>
+<input id="correo" type="email" placeholder="correo" autocomplete="username" required>
+<input id="clave" type="password" placeholder="contraseña" autocomplete="current-password" required>
+<div id="error"></div>
+<button>entrar</button>
+</form>
+</main>
+<script type="module">
+const moods=[["entusiasmada","#d98c9f"],["feliz","#e8b4c0"],["contenta","#ead9a6"],["cansada","#b9aec4"],["incómoda","#c7b7a3"],["malhumorada","#b58a80"],["molesta","#a96a72"],["triste","#9fb2bf"]];
+const $=id=>document.getElementById(id);
+let datos={},sel=0,sonido=true,audio;
+let fb,usuario=false,soltar,aviso="";
+const YO="uGUt6e1qmCUyNhSpYYiPT696AdM2";
+const hoy=new Date();let vista=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+function clic(){if(!sonido)return;audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.12)}
+function pintar(){
+const a=vista.getFullYear(),m=vista.getMonth(),pref=a+"-"+(m+1)+"-",cuenta={};
+$("mes").textContent=vista.toLocaleDateString("es",{month:"long",year:"numeric"});
+const cal=$("cal");cal.innerHTML=["l","m","m","j","v","s","d"].map(d=>"<span>"+d+"</span>").join("")+"<span></span>".repeat((vista.getDay()+6)%7);
+for(let d=1;d<=new Date(a,m+1,0).getDate();d++){
+const k=pref+d,b=document.createElement("button"),i=datos[k];b.className="dia";b.textContent=d;
+if(moods[i]){b.classList.add("pintado");b.style.setProperty("--c",moods[i][1]);b.title=moods[i][0];cuenta[i]=(cuenta[i]||0)+1}
+if(new Date(a,m,d).toDateString()===hoy.toDateString())b.classList.add("hoy");
+b.setAttribute("aria-label",d+(moods[i]?", "+moods[i][0]:""));
+b.onclick=()=>{if(!usuario){$("login").hidden=false;$("correo").focus();return}clic();fb.guardar(mesId(),k,datos[k]===sel?null:sel).catch(()=>{aviso="no se pudo guardar, revisa la regla en Firebase";pintar()})};
+cal.appendChild(b)}
+const top=Object.keys(cuenta).sort((x,y)=>cuenta[y]-cuenta[x])[0];
+$("resumen").textContent=aviso?aviso:!usuario?"entra para ver y pintar tus días":top?"esmalte del mes: "+moods[top][0]+" ♡":"elige un esmalte y toca un día";
+}
+moods.forEach(([n,c],i)=>{const b=document.createElement("button");b.className="frasco";b.style.setProperty("--c",c);b.innerHTML='<span class="tapa"></span><span class="vidrio"></span>'+n;b.setAttribute("aria-pressed",i===0);
+b.onclick=()=>{sel=i;document.querySelectorAll(".frasco").forEach((f,j)=>f.setAttribute("aria-pressed",j===i));clic()};$("repisa").appendChild(b)});
+const png=new Image();png.onload=()=>document.querySelectorAll("span.tapa").forEach(s=>{const i=png.cloneNode();i.className="tapa";i.alt="";s.replaceWith(i)});png.src="tapa.png";
+$("ant").onclick=()=>{vista.setMonth(vista.getMonth()-1);escuchar()};
+$("sig").onclick=()=>{vista.setMonth(vista.getMonth()+1);escuchar()};
+$("son").onclick=e=>{sonido=!sonido;e.target.textContent="sonido: "+(sonido?"sí":"no")};
+const mesId=()=>vista.getFullYear()+"-"+String(vista.getMonth()+1).padStart(2,"0");
+function escuchar(){
+if(soltar){soltar();soltar=null}
+datos={};aviso="";pintar();
+if(usuario)soltar=fb.escuchar(mesId(),d=>{datos=d;aviso="";pintar()},()=>{aviso="falta la regla en Firebase";pintar()});
+}
+$("llave").onclick=()=>{$("login").hidden=!$("login").hidden};
+$("salir").onclick=()=>fb.salir();
+$("login").onsubmit=e=>{e.preventDefault();
+if(!fb){$("error").textContent="sin conexión, recarga ♡";return}
+fb.entrar($("correo").value.trim(),$("clave").value).then(()=>{$("error").textContent="";$("clave").value=""}).catch(()=>{$("error").textContent="correo o contraseña incorrectos"})};
+pintar();
+try{
+const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+const [A,Au,F]=await Promise.all([import(V+"app.js"),import(V+"auth.js"),import(V+"firestore.js")]);
+const app=A.initializeApp({
+apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",
+authDomain:"mi-bitacora-cd290.firebaseapp.com",
+projectId:"mi-bitacora-cd290",
+appId:"1:968079052808:web:6a7bd98e9345506d3041bd"
+});
+const auth=Au.getAuth(app),db=F.getFirestore(app);
+fb={
+entrar:(c,k)=>Au.signInWithEmailAndPassword(auth,c,k),
+salir:()=>Au.signOut(auth),
+escuchar:(mes,ok,mal)=>F.onSnapshot(F.doc(db,"esmaltes",mes),s=>ok(s.data()||{}),mal),
+guardar:(mes,dia,mood)=>F.setDoc(F.doc(db,"esmaltes",mes),{[dia]:mood===null?F.deleteField():mood},{merge:true})
+};
+Au.onAuthStateChanged(auth,u=>{
+usuario=u?.uid===YO;
+$("llave").hidden=usuario;$("salir").hidden=!usuario;$("login").hidden=true;escuchar();
+});
+}catch(e){aviso="sin conexión, recarga ♡";pintar()}
+</script>
+</body>
+</html>

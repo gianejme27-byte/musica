@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Obsessions</title>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Instrument+Serif:ital@0;1&family=Parisienne&family=Shrikhand&family=Alfa+Slab+One&family=Special+Elite&family=Inter+Tight:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px;background:transparent;font:12px Verdana,sans-serif;color:#8d3f62}
+#libro{position:relative;width:min(860px,100%);aspect-ratio:1600/1100;perspective:2200px;transition:transform .7s}
+#libro.cerrado{transform:translateX(-25%)}
+.lado{position:absolute;top:0;width:50%;height:100%}.izq{left:0}.der{left:50%}
+.hoja{position:absolute;inset:0;overflow:hidden;container-type:inline-size;background:#fffafc;box-shadow:0 4px 14px #7a355044}
+.izq .hoja::after,.der .hoja::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to var(--l),#0002,transparent 9%)}
+.izq{--l:left}.der{--l:right}
+.vuela{left:50%;z-index:5;transform-origin:left;transform-style:preserve-3d;transition:transform .7s ease-in-out}
+.vuela>div{position:absolute;inset:0;backface-visibility:hidden}.vuela>div+div{transform:rotateY(180deg)}
+.hoja>*,.hoja>div>.foto,.hoja>div>.fondo{position:absolute}
+.t{line-height:1.08;white-space:pre-line;overflow-wrap:anywhere;text-align:center}
+.mano{font-family:'Gochi Hand',cursive}.script{font-family:Parisienne,cursive}.serif{font-family:'Instrument Serif',serif}
+.gorda{font-family:Shrikhand,cursive;-webkit-text-stroke:1.4cqw #fff;paint-order:stroke fill;filter:drop-shadow(.6cqw .6cqw 0 #a9cde8)}
+.papel{background:#fff;padding:2cqw;box-shadow:.6cqw .8cqw 1.5cqw #0002}
+.cinta{background:#fdeea0dd;padding:1cqw 2cqw}
+.col{column-count:2;column-gap:3cqw;text-align:justify}
+.foto{object-fit:cover;border:1.4cqw solid #fff;box-shadow:.6cqw 1cqw 2cqw #0003}
+.vacia{display:grid;place-items:center;background:#b3d6df;color:#fff;font:4cqw 'Gochi Hand',cursive}
+.con-fondo [data-k="carta_t"],.con-fondo [data-k="indice_t"],.con-fondo [data-k="rep_t"],.con-fondo [data-k="tv_banda"],.con-fondo [data-k="fic_t"],.con-fondo [data-k="obs_k"],.con-fondo [data-k="inout_t"],.con-fondo [data-k="quiero_t"],.con-fondo [data-k="lately_t"],.con-fondo [data-k="comiendo_t"],.con-fondo [data-k="pensando_t"],.con-fondo [data-k="evitando_t"],.con-fondo [data-k="pro_t"],.con-fondo [data-k="fin"],.con-fondo [data-k="crush_kicker"]{display:none}
+.con-fondo .papel,.con-fondo .cinta{background:none;box-shadow:none}
+.fondo{inset:0;width:100%;height:100%;pointer-events:none}
+.foto.plana{border:0;box-shadow:none}
+.arial{font-family:Arial,Helvetica,sans-serif;font-weight:bold}.losa{font-family:'Alfa Slab One',serif;-webkit-text-stroke:1cqw #fff;paint-order:stroke fill}
+.maq{font-family:'Special Elite',monospace}.ip{font-family:'Inter Tight',Arial,sans-serif;font-weight:800;letter-spacing:-.04em}
+.tv{background:linear-gradient(160deg,#8a5a44,#4d2f25);border-radius:4cqw;box-shadow:inset 0 0 0 .8cqw #c9a58a,1cqw 1.5cqw 2cqw #0005}
+.perilla{border-radius:50%;background:repeating-conic-gradient(#ddd 0 20deg,#777 20deg 40deg);border:.6cqw solid #222}
+nav{display:flex;gap:6px;align-items:center}
+button{font:bold 11px Verdana;color:#8d3f62;background:#ffe3ee;border:1px solid #e59ab9;border-radius:12px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.4}
+form{width:min(430px,100%);display:grid;gap:6px;background:#fff6f9;padding:10px;border:1px solid #e59ab9}
+form[hidden]{display:none}
+input,textarea{width:100%;font:12px Verdana;padding:5px}
+</style></head><body>
+<div id="libro"></div>
+<nav><button id="antes">atrás</button><span id="num"></span><button id="sigue">pasar</button><button id="editar">editar</button></nav>
+<form id="form" hidden></form><div id="aviso" role="status"></div>
+<script type="module">
+// Lectura pública; para guardar pide tu correo y contraseña.
+const firebaseConfig={apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",authDomain:"mi-bitacora-cd290.firebaseapp.com",projectId:"mi-bitacora-cd290",appId:"1:968079052808:web:6a7bd98e9345506d3041bd"};
+const $=id=>document.getElementById(id);
+let datos={},n=0,nube=null,campos=new Map(),girando=false;
+try{datos=JSON.parse(localStorage.getItem("obsessions")||"{}")}catch{}
+function edicion(){const h=new Date(),f=new Date(h.getFullYear(),h.getMonth()-(h.getDate()<15?1:0),15);
+ return "15"+String(f.getMonth()+1).padStart(2,"0")+String(f.getFullYear()).slice(2)}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const pos=(x,y,w,r=0)=>`left:${x/8}cqw;top:${y/8}cqw;width:${w/8}cqw;rotate:${r}deg;`;
+// texto editable: clave, inicial, x, y, ancho, tamaño, clases, giro, css extra
+function T(k,v,x,y,w,s,c="mano",r=0,e=""){campos.set(k,{v});return `<div data-k="${k}" class="t ${c}" style="${pos(x,y,w,r)}font-size:${s/8}cqw;${e}">${esc(datos[k]||v)}</div>`}
+function F(k,x,y,w,h,r=0){campos.set(k,{foto:true});const st=pos(x,y,w,r)+`height:${h/8}cqw`;
+ return datos[k]?`<img class="foto" alt="" src="${esc(datos[k])}" style="${st}">`:`<div class="foto vacia" style="${st}">tu foto ♡</div>`}
+const D=(txt,x,y,s,color,r=0)=>`<div style="${pos(x,y,200,r)}font-size:${s/8}cqw;color:${color}">${txt}</div>`;
+const P=(k,x,y,w,h,r=0)=>F(k,x,y,w,h,r).replace('class="foto','class="plana foto');
+const caja=(x,y,w,h,css,r=0)=>`<div style="${pos(x,y,w,r)}height:${h/8}cqw;${css}"></div>`;
+const img=src=>`<img class="fondo" alt="" src="${src}">`;
+const tv=(k,x,y,w,h,r,def)=>caja(x,y,w,h,"",r).replace('<div ','<div class="tv" ')
+ +P(k,x+18,y+18,w-90,h-36,r)+caja(x+w-58,y+28,40,40,"",r).replace('<div ','<div class="perilla" ')+caja(x+w-58,y+82,40,40,"",r).replace('<div ','<div class="perilla" ')
+ +T(k+"_nombre",def,x+20,y+h-30,w-70,26,"arial",r,"background:#9dc3e6;color:#fff;padding:.6cqw");
+const tira=(k,v,x,y,w,r=0)=>T(k,v,x,y,w,21,"arial",r,"background:#fff;color:#222;padding:1cqw;text-align:left");
+const PAGINAS=[
+ ["#f7b9d2",()=>`<div style="left:0;top:4.15cqw;width:100cqw;height:129.2cqw;container-type:inline-size">`
+   +P("crush",447,335,287,255)+img("portada.png")+`</div>`
+   +T("etiqueta","on my mind lately",275,392,170,24,"mano",-4,"color:#4a6f9c")
+   +T("fecha",edicion(),437,57,160,46,"serif",-3,"color:#3d6ea5")
+   +T("portada_1","meet my new crush!",443,819,240,38,"script",-4,"color:#d9779f")
+   +T("portada_2","the song I can't skip",435,915,190,27,"mano",0,"color:#c96b92")
+   +T("portada_cinta","xoxo, Miranda",515,1003,175,25,"serif",0,"color:#4a6f9c")],
+ ["#fff",()=>img("preguntas.jpg")
+   +T("p1","what are you obsessed with right now?",225,450,350,25,"losa",0,"color:#4fb7b0;text-align:left")
+   +T("r1","“Decorating a room I don't even have yet. I already picked the lamps.”",225,525,350,21,"arial",0,"color:#333;text-align:left")
+   +T("p2","what's one thing you're avoiding?",225,640,340,25,"losa",0,"color:#4fb7b0;text-align:left")
+   +T("r2","“Answering messages. I read them, I swear.”",225,715,340,21,"arial",0,"color:#333;text-align:left")
+   +T("quiz_t","Miranda takes M's quiz",250,865,500,34,"losa",-1,"color:#e86f9f")
+   +T("quiz","my comfort food:\n\nI can't stop saying:\n\nbest part of my week:",250,930,260,21,"arial",0,"color:#7a3550;text-align:left")
+   +T("quiz_r","cuéntalo\n\ncuéntalo\n\ncuéntalo",520,927,250,25,"mano",0,"color:#333;text-align:left")],
+ ["#fff",()=>P("man_big",0,0,800,640)
+   +[[0,745,128,218],[155,704,292,182],[478,635,298,215],[0,908,102,192],[146,872,156,214],[302,920,207,154],[530,862,258,188]].map((a,i)=>P("man_"+(i+1),...a)).join("")
+   +img("man.png")+tira("man_nombre","su nombre, y por qué él",30,585,330,-1)+tira("man_frase","yo lo vi primero!!",470,1055,300,2)],
+ ["#fcf6b1",()=>P("disco",0,372,336,306)+img("ipod.png")
+   +T("cancion","i choose you every time <3",300,90,390,76,"ip",-11,"color:#f49ac1;text-align:left;line-height:.88")
+   +T("artista","artista",420,560,230,34,"ip",-11,"color:#2aa99f")],
+ ["#ffe3ee",()=>[[272,338,134,114],[184,483,142,113],[419,460,171,151],[91,644,242,186],[461,674,206,156]].map((a,i)=>P("tv"+(i+1),...a)).join("")
+   +img("tv.png")
+   +[[438,342,150],[77,465,140],[581,447,152],[175,795,170],[568,654,173]].map(([x,y,w],i)=>T("tv"+(i+1)+"_nombre","título (año)",x,y,w,22,"arial",0,(i==3?"background:#9dc3e6;padding:.8cqw;":"")+"color:#fff")).join("")
+   +T("menciones","Special mention..!!\n☆ uno  ☆ dos  ☆ tres",70,895,660,26,"arial",0,"color:#6e2328")],
+ ["#d92b45",()=>P("lectura",0,0,800,620)+tira("lectura_pie","we knew this one would ruin our sleep!",30,540,260)
+   +P("lectura_2",30,660,310,300,-3)+P("lectura_3",420,650,350,240,2)+P("lectura_4",430,915,320,165,-2)
+   +T("lectura_titulo","nombre del fanfic",250,600,520,40,"maq",-3,"background:#ffe21f;color:#111;padding:1cqw")
+   +tira("escena","la escena que me dejó mirando el techo",45,920,270,-2)+tira("autor","de autor/a · ship",450,860,260,2)
+   +T("lectura_banda","UP AT 3AM",180,1010,240,36,"maq",-5,"background:#ffe21f;color:#111;padding:.8cqw")],
+ ["#ffd9e8",()=>T("lately_t","Lately...",30,30,740,120,"losa",-3,"color:#f27fb0")
+   +T("obsesion_k","CURRENT OBSESSION",40,200,400,28,"arial",0,"background:#5cc4bd;color:#fff;padding:1cqw")
+   +T("obsesion","decorating a room I don't even have yet",40,260,400,44,"losa",0,"color:#7a3550;text-align:left")+P("obs_foto",470,200,290,300,4)
+   +[["eating","I'm eating",40,460],["thinking","thinking about",40,610],["avoiding","avoiding",40,760]].map(([k,t,x,y])=>T(k+"_t",t,x,y,400,30,"losa",0,"color:#4fb7b0;text-align:left")+T(k,"cuéntalo aquí",x,y+48,390,23,"arial",0,"background:#fff;color:#333;padding:1.4cqw;text-align:left")).join("")
+   +caja(20,900,760,180,"background:#cdeef0;border:.6cqw dashed #fff")+P("proyecto_foto",460,560,310,380,-4)
+   +T("proyecto_t","current project:",40,915,720,34,"losa",0,"color:#e86f9f;text-align:left")+T("proyecto","en qué estoy trabajando y cómo va",40,975,700,28,"mano",0,"color:#333;text-align:left")]
+];
+const DOBLES=[[null,0],[1,2],[3,4],[5,6]];
+function hoja(i){if(i==null)return "";const [bg,fn]=PAGINAS[i];return `<div class="hoja"><div style="inset:0;background:${bg}"></div>${fn()}</div>`}
+const lado=(c,i)=>`<div class="lado ${c}">${hoja(i)}</div>`;
+function botones(){$("num").textContent=`${n+1} / ${DOBLES.length}`;$("antes").disabled=!n;$("sigue").disabled=n===DOBLES.length-1;$("libro").classList.toggle("cerrado",!n)}
+function pintar(){const [a,b]=DOBLES[n];$("libro").innerHTML=lado("izq",a)+lado("der",b);botones();$("form").hidden=true}
+function pasar(paso){
+ if(girando||!DOBLES[n+paso])return;girando=true;$("form").hidden=true;
+ const de=DOBLES[n],a=DOBLES[n+=paso],ad=paso>0;
+ botones();
+ $("libro").innerHTML=lado("izq",ad?de[0]:a[0])+lado("der",ad?a[1]:de[1])+`<div class="lado vuela"><div>${hoja(ad?de[1]:a[1])}</div><div>${hoja(ad?a[0]:de[0])}</div></div>`;
+ const v=$("libro").querySelector(".vuela");v.style.transform=`rotateY(${ad?0:-180}deg)`;v.offsetWidth;v.style.transform=`rotateY(${ad?-180:0}deg)`;
+ setTimeout(()=>{girando=false;pintar()},720);
+}
+$("antes").onclick=()=>pasar(-1);$("sigue").onclick=()=>pasar(1);
+function campo(nombre,etiqueta,el){const l=document.createElement("label");l.textContent=etiqueta;el.name=nombre;l.append(el);return l}
+$("editar").onclick=()=>{
+ const f=$("form");if(!f.hidden){f.hidden=true;return}
+ campos=new Map();DOBLES[n].forEach(hoja);
+ f.replaceChildren(...[...campos].map(([k,e])=>{
+  const i=document.createElement(e.foto?"input":"textarea");
+  if(e.foto){i.type="file";i.accept="image/*"}else{i.value=datos[k]||e.v;i.rows=2}
+  return campo(k,(e.foto?"imagen: ":"")+k.replaceAll("_"," "),i)}));
+ if(nube&&!nube.usuario()){for(const [k,t] of [["correo","email"],["clave","password"]]){const i=document.createElement("input");i.type=t;f.append(campo(k,k,i))}}
+ const b=document.createElement("button");b.textContent="guardar";f.append(b);f.hidden=false;
+};
+async function achicar(a){const img=await createImageBitmap(a);
+ for(let lado=900;lado>200;lado*=.75){const r=Math.min(1,lado/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const u=c.toDataURL("image/webp",.85);if(u.length<600000)return u}
+ throw new Error("imagen muy pesada")}
+$("form").onsubmit=async ev=>{
+ ev.preventDefault();const {correo,clave,...c}=Object.fromEntries(new FormData(ev.target));
+ try{$("aviso").textContent="guardando...";
+  for(const [k,v] of Object.entries(c))if(v instanceof File){if(v.size)c[k]=await achicar(v);else delete c[k]}
+  for(const [k,v] of Object.entries(c))if(typeof v==="string"&&!k.startsWith("data:")&&v===(datos[k]||campos.get(k)?.v)&&!(k in datos))delete c[k];
+  if(nube){if(!nube.usuario())await nube.entrar(correo,clave);await nube.guardar(c)}
+  datos={...datos,...c};
+  try{localStorage.setItem("obsessions",JSON.stringify(datos))}catch{if(!nube)throw new Error("sin espacio: falta conectar Firebase")}
+  pintar();$("aviso").textContent="guardado ♡";
+ }catch(err){$("aviso").textContent="no se guardó ("+(err.code||err.message)+")"}
+};
+pintar();
+if(firebaseConfig.apiKey){try{
+ const url="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+ const [A,U,S]=await Promise.all(["app","auth","firestore"].map(m=>import(url+m+".js")));
+ const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app),db=S.getFirestore(app);
+ // un documento por campo, para que las fotos no superen el límite
+ const col=S.collection(db,"revista");
+ const traer=async()=>{const q=await S.getDocs(col);datos={};q.forEach(d=>datos[d.id]=d.data().v);pintar()};
+ nube={usuario:()=>auth.currentUser,entrar:(c,k)=>U.signInWithEmailAndPassword(auth,c,k),
+  guardar:async o=>{for(const [k,v] of Object.entries(o))await S.setDoc(S.doc(col,k),{v})}};
+ await traer();
+}catch{$("aviso").textContent="no se pudo leer Firebase (revisa las reglas)"}}
+</script></body></html>

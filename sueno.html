@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mi sueño</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{background:transparent}
+body{margin:0;padding:12px;color:#6b3f50;font:14px "Special Elite",serif}
+main{max-width:380px;margin:auto;background:#fef6e2;border:1px solid #f0ccd6;border-right-width:3px;border-radius:18px;padding:12px;text-align:center}
+h1{font-size:22px;margin:0 0 14px}
+.reloj{position:relative;width:150px;height:150px;margin:0 auto 14px;border-radius:50%;background:#fffdf7;border:10px solid #e8b4c0;display:grid;place-content:center}
+.reloj::before,.reloj::after{content:"";position:absolute;top:-18px;width:40px;height:22px;border-radius:40px 40px 6px 6px;background:#d98c9f}
+.reloj::before{left:-6px;transform:rotate(-38deg)}
+.reloj::after{right:-6px;transform:rotate(38deg)}
+.reloj b{font-size:28px}
+.suena{animation:ring .12s 6 alternate}
+@keyframes ring{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.suena{animation:none}}
+input,button{font:inherit;color:inherit;border:1px solid #f0ccd6;border-radius:10px;background:#fffdf7;padding:5px 9px;min-width:0}
+button{cursor:pointer;border-radius:20px;box-shadow:0 2px 0 #e3b7c4}
+form{display:grid;gap:6px}
+label{display:flex;justify-content:space-between;align-items:center}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
+.fila{display:grid;grid-template-columns:44px 1fr 62px;gap:6px;align-items:center;margin:4px 0;font-size:12px}
+.pista{height:12px;background:#fffdf7;border:1px solid #f3dbe1;border-radius:8px;overflow:hidden}
+.pista i{display:block;height:100%;background:#b9aec4}
+[hidden]{display:none!important}
+.link{display:block;margin:8px auto 0;background:none;border:0;box-shadow:none;font-size:12px;text-decoration:underline}
+main{background:none;border:0;padding:0}
+button.reloj{display:block;box-shadow:none;border-radius:50%;margin:24px auto 8px;padding:0}
+button.reloj.foto{width:190px;height:190px;border:0;border-radius:0;background:url(despertador.png) center/contain no-repeat}
+button.reloj.foto::before,button.reloj.foto::after{display:none}
+button.reloj:not(.foto)::selection{background:none}
+button.reloj:not(.foto){background:radial-gradient(circle,#8a4968 5px,transparent 6px),linear-gradient(#8a4968,#8a4968) 50% 30%/3px 40px no-repeat,linear-gradient(#8a4968,#8a4968) 68% 50%/34px 3px no-repeat,#fff}
+#bandeja{background:#fffef8;border:3px solid #f2c1c0;border-radius:22px;padding:12px;margin-top:10px}
+textarea{font:inherit;color:inherit;border:0;resize:vertical;line-height:22px;padding:0 4px;background:repeating-linear-gradient(transparent 0 21px,#f0ccd6 21px 22px);background-attachment:local}
+</style>
+</head>
+<body>
+<main>
+<button class="reloj" id="reloj" aria-label="abrir mi sueño" aria-expanded="false"></button>
+<div id="bandeja" hidden>
+<p>dormidas: <b id="total">--</b></p>
+<form id="registro">
+<label>desperté el día <input id="dia" type="date" required></label>
+<label>me dormí <input id="d" type="time" required></label>
+<label>desperté <input id="w" type="time" required></label>
+<textarea id="s" rows="4" placeholder="¿soñaste algo? o algo que quieras decir..." aria-label="mi sueño de anoche"></textarea>
+<button>guardar</button>
+</form>
+<div class="nav"><button id="ant" aria-label="semana anterior">«</button><b id="semana"></b><button id="sig" aria-label="semana siguiente">»</button></div>
+<div id="lista"></div>
+<p id="aviso"></p>
+<button class="link" id="llave">entrar ♡</button>
+<button class="link" id="salir" hidden>salir</button>
+<form id="login" hidden>
+<input id="correo" type="email" placeholder="correo" autocomplete="username" required>
+<input id="clave" type="password" placeholder="contraseña" autocomplete="current-password" required>
+<button>entrar</button>
+</form>
+</div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id),YO="uGUt6e1qmCUyNhSpYYiPT696AdM2";
+let fb,usuario=false,datos={},atras=0;
+const iso=f=>new Date(f-f.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const min=h=>+h.slice(0,2)*60 + +h.slice(3);
+const dura=r=>(min(r.w)-min(r.d)+1440)%1440;
+const texto=m=>Math.floor(m/60)+"h "+String(m%60).padStart(2,"0");
+const aviso=t=>$("aviso").textContent=t;
+function cargar(){const r=datos[$("dia").value];$("d").value=r?r.d:"";$("w").value=r?r.w:"";$("s").value=r&&r.s||"";$("total").textContent=r?texto(dura(r)):"--"}
+function pintar(){
+const l=new Date();l.setHours(12,0,0,0);l.setDate(l.getDate()-(l.getDay()+6)%7-atras*7);
+let suma=0,n=0;$("lista").innerHTML="";
+["lun","mar","mié","jue","vie","sáb","dom"].forEach((nom,i)=>{
+const f=new Date(l);f.setDate(l.getDate()+i);const r=datos[iso(f)],m=r?dura(r):0;if(r){suma+=m;n++}
+const x=document.createElement("div");x.className="fila";
+x.innerHTML="<span>"+nom+" "+f.getDate()+'</span><span class="pista"><i style="width:'+Math.min(100,m/7.2)+'%"></i></span><span>'+(r?texto(m):"--")+"</span>";
+if(r){x.title=r.d+" a "+r.w;x.style.cursor="pointer";x.onclick=()=>{$("dia").value=iso(f);cargar()}}$("lista").appendChild(x)});
+$("semana").textContent=atras?"semana del "+l.getDate()+"/"+(l.getMonth()+1):"esta semana";
+aviso(!usuario?"entra para anotar y ver tu semana":n?"promedio: "+texto(Math.round(suma/n))+" ♡":"sin noches anotadas");
+}
+$("dia").value=iso(new Date());
+$("dia").onchange=cargar;
+$("ant").onclick=()=>{atras++;pintar()};
+$("sig").onclick=()=>{if(atras)atras--;pintar()};
+$("llave").onclick=()=>$("login").hidden=!$("login").hidden;
+$("salir").onclick=()=>fb.salir();
+$("registro").onsubmit=e=>{e.preventDefault();
+if(!usuario){$("login").hidden=false;return}
+fb.guardar($("dia").value,{d:$("d").value,w:$("w").value,s:$("s").value.trim()}).catch(()=>aviso("no se pudo guardar, revisa la regla en Firebase"));
+$("reloj").classList.remove("suena");void $("reloj").offsetWidth;$("reloj").classList.add("suena")};
+$("login").onsubmit=e=>{e.preventDefault();
+if(!fb){aviso("sin conexión, recarga ♡");return}
+fb.entrar($("correo").value.trim(),$("clave").value).then(()=>$("clave").value="").catch(()=>aviso("correo o contraseña incorrectos"))};
+pintar();
+$("reloj").onclick=()=>{const b=$("bandeja");b.hidden=!b.hidden;$("reloj").setAttribute("aria-expanded",!b.hidden)};
+const foto=new Image();foto.onload=()=>$("reloj").classList.add("foto");foto.src="despertador.png";
+try{
+const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+const [A,Au,F]=await Promise.all([import(V+"app.js"),import(V+"auth.js"),import(V+"firestore.js")]);
+const app=A.initializeApp({
+apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",
+authDomain:"mi-bitacora-cd290.firebaseapp.com",
+projectId:"mi-bitacora-cd290",
+appId:"1:968079052808:web:6a7bd98e9345506d3041bd"
+});
+const auth=Au.getAuth(app),db=F.getFirestore(app);
+fb={
+entrar:(c,k)=>Au.signInWithEmailAndPassword(auth,c,k),
+salir:()=>Au.signOut(auth),
+guardar:(dia,r)=>F.setDoc(F.doc(db,"sueno",dia),r)
+};
+let soltar;
+Au.onAuthStateChanged(auth,u=>{
+usuario=u?.uid===YO;
+$("llave").hidden=usuario;$("salir").hidden=!usuario;$("login").hidden=true;
+if(soltar){soltar();soltar=null}
+datos={};cargar();pintar();
+if(usuario)soltar=F.onSnapshot(F.collection(db,"sueno"),s=>{datos={};s.forEach(x=>datos[x.id]=x.data());cargar();pintar()},()=>aviso("falta la regla en Firebase"));
+});
+}catch(e){aviso("sin conexión, recarga ♡")}
+</script>
+</body>
+</html>

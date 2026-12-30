@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>mi cámara</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;font:11px Verdana,sans-serif;color:#b0587c;text-align:center;padding:30px 12px 8px}
+#cam{position:relative;width:min(420px,100%);margin:0 auto;cursor:pointer}
+#base{display:block;width:100%}
+#falta{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #e59ab9;border-radius:16px;padding:20px}
+.foto{position:absolute;aspect-ratio:4/3;object-fit:cover;border:5px solid #fff;border-bottom-width:18px;background:#fff;box-shadow:0 3px 8px #0004;opacity:0;scale:.3;transition:.35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.foto.ver{opacity:1;scale:1}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+#flash.ya{animation:f .45s ease-out}
+@keyframes f{15%{opacity:.95}100%{opacity:0}}
+button{font:bold 10px Verdana;color:#b0587c;background:#ffe3ee;border:1px solid #e59ab9;border-radius:12px;padding:5px 12px;margin-top:12px;cursor:pointer}
+form{max-width:320px;margin:10px auto;display:grid;gap:6px;background:#fff6f9;border:1px solid #e59ab9;padding:10px;text-align:left}
+form[hidden]{display:none}
+input{width:100%}
+</style></head><body>
+<div id="cam" role="button" tabindex="0" aria-label="tomar foto"><img id="base" src="camara.png" alt="cámara"></div>
+<div id="flash"></div>
+<button id="editar">editar fotos</button>
+<form id="form" hidden></form><p id="aviso" role="status"></p>
+<script type="module">
+// Dónde caen las fotos sobre la cámara (en % del ancho y alto)
+const CAJA={izquierda:20,arriba:18,ancho:60};
+const TOTAL=6, GIROS=[-4,3,-2,5,-6,2];
+const firebaseConfig={apiKey:"AIzaSyBUui16MxgivJQ4stXtfJ_QJZf7elbEB_Q",authDomain:"mi-bitacora-cd290.firebaseapp.com",projectId:"mi-bitacora-cd290",appId:"1:968079052808:web:6a7bd98e9345506d3041bd"};
+const $=id=>document.getElementById(id);
+let fotos={},paso=0,nube=null;
+$("base").onerror=()=>{const d=document.createElement("div");d.id="falta";d.textContent="sube camara.png junto a este archivo";$("base").replaceWith(d)};
+if($("base").complete&&!$("base").naturalWidth)$("base").onerror();
+function pintar(){
+ document.querySelectorAll(".foto").forEach(e=>e.remove());paso=0;
+ for(let i=1;i<=TOTAL;i++){const src=fotos["cam_"+i];if(!src)continue;
+  const im=document.createElement("img");im.className="foto";im.alt="";im.src=src;
+  Object.assign(im.style,{left:CAJA.izquierda+(i%3-1)*2+"%",top:CAJA.arriba+(i%2)*3+"%",width:CAJA.ancho+"%",rotate:GIROS[i-1]+"deg"});
+  $("cam").append(im)}
+}
+function disparar(){
+ const lista=document.querySelectorAll(".foto");
+ if(!lista.length){$("aviso").textContent="agrega fotos con «editar fotos»";return}
+ if(paso===lista.length){lista.forEach(e=>e.classList.remove("ver"));paso=0;return}
+ $("flash").className="";void $("flash").offsetWidth;$("flash").className="ya";
+ const f=lista[paso++];setTimeout(()=>f.classList.add("ver"),120);
+}
+$("cam").onclick=disparar;
+$("cam").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();disparar()}};
+function campo(texto,nombre,tipo){const l=document.createElement("label"),i=document.createElement("input");l.textContent=texto;i.name=nombre;i.type=tipo;if(tipo==="file")i.accept="image/*";l.append(i);return l}
+$("editar").onclick=()=>{const f=$("form");if(!f.hidden){f.hidden=true;return}
+ f.replaceChildren(...Array.from({length:TOTAL},(_,i)=>campo("foto "+(i+1),"cam_"+(i+1),"file")));
+ if(!nube?.auth.currentUser)f.append(campo("tu correo","correo","email"),campo("tu contraseña","clave","password"));
+ const b=document.createElement("button");b.textContent="guardar";f.append(b);f.hidden=false};
+async function achicar(a){const img=await createImageBitmap(a),r=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement("canvas");
+ c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
+$("form").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);
+ try{if(!nube)throw new Error("sin conexión, recarga la página");
+  $("aviso").textContent="guardando...";
+  if(!nube.auth.currentUser)await nube.entrar(d.get("correo"),d.get("clave"));
+  for(let i=1;i<=TOTAL;i++){const a=d.get("cam_"+i);if(!a?.size)continue;const v=await achicar(a);await nube.guardar("cam_"+i,v);fotos["cam_"+i]=v}
+  $("form").hidden=true;pintar();$("aviso").textContent="guardado ♡";
+ }catch(err){$("aviso").textContent="no se guardó ("+(err.code||err.message)+")"}};
+try{
+ const url="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+ const [A,U,S]=await Promise.all(["app","auth","firestore"].map(m=>import(url+m+".js")));
+ const app=A.initializeApp(firebaseConfig),auth=U.getAuth(app),db=S.getFirestore(app);
+ // usa la colección "revista" (mismas reglas), con nombres cam_1, cam_2...
+ nube={auth,entrar:(c,k)=>U.signInWithEmailAndPassword(auth,c,k),guardar:(k,v)=>S.setDoc(S.doc(db,"revista",k),{v})};
+ await Promise.all(Array.from({length:TOTAL},async(_,i)=>{const s=await S.getDoc(S.doc(db,"revista","cam_"+(i+1)));if(s.exists())fotos["cam_"+(i+1)]=s.data().v}));
+ pintar();
+}catch{$("aviso").textContent="no se pudo leer Firebase"}
+</script></body></html>
